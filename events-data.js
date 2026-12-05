@@ -33,6 +33,15 @@
 const EVENTS = [
 
     {
+        date: "2026-12-19",
+        title: "Children's Book Bank Holiday Parties",
+        badge: "Community",
+        charity: "In partnership with <strong>The Children's Book Bank</strong>, celebrating reading and literacy with kids across Toronto.",
+        location: "📍 Morningside, Sherbourne, Regent Park & Jane/Finch, Toronto, ON",
+        description: "Whimsy Works characters are joining the Children's Book Bank's holiday parties across Toronto! Look for Elsa and Anna at Morningside, a princess and a superhero at Sherbourne and Regent Park, and more characters at Jane/Finch."
+    },
+
+    {
         date: "2026-11-07",
         title: "Starlight Trick or Suite",
         badge: "Charity",
