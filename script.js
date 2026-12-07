@@ -542,7 +542,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const nameOf = card => (card.querySelector('.crew-name') || {}).textContent || 'this volunteer';
         // Leads have no character list because they play everyone
         const isAllRounder = card => card.classList.contains('crew-lead') && playsOf(card).length === 0;
-        const allRounders = cards.filter(isAllRounder).map(card => nameOf(card).trim());
+        // ...except anyone listed in data-skips (e.g. the male superheroes)
+        const skipsOf = card => (card.dataset.skips || '').split(',').map(text => text.trim()).filter(Boolean);
+        const allRounderPlays = (card, character) => isAllRounder(card) && !skipsOf(card).includes(character);
         castWall.classList.add('cast-js');
 
         // Backstage card
@@ -668,15 +670,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
             function setFilter(character) {
                 let matches = 0;
+                const leads = [];
                 cards.forEach(card => {
-                    const hit = !!character && (playsOf(card).includes(character) || isAllRounder(card));
+                    const hit = !!character && (playsOf(card).includes(character) || allRounderPlays(card, character));
                     card.classList.toggle('is-match', hit);
-                    if (hit && !isAllRounder(card)) matches++;
+                    if (hit && isAllRounder(card)) leads.push(nameOf(card).trim());
+                    else if (hit) matches++;
                 });
                 castWall.classList.toggle('is-filtering', !!character);
                 chips.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.character === (character || ''))));
-                const plus = allRounders.length
-                    ? `, plus ${allRounders.join(' & ')}, who play just about everyone`
+                const plus = leads.length
+                    ? `, plus ${leads.join(' & ')}, who ${leads.length === 1 ? 'plays' : 'play'} just about everyone`
                     : '';
                 status.textContent = character
                     ? `${matches} of our volunteers ${matches === 1 ? 'plays' : 'play'} ${character}${plus} ✨`

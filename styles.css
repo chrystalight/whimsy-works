@@ -1592,7 +1592,7 @@ strong { font-weight: 700; }
 }
 
 /* "Who plays...?" filtering */
-.cast-wall.is-filtering .crew-card:not(.is-match):not(.crew-lead) {
+.cast-wall.is-filtering .crew-card:not(.is-match) {
     opacity: 0.28;
     filter: grayscale(0.85);
     transform: translateY(var(--drop, 0)) rotate(var(--tilt, -1.5deg)) scale(0.94);

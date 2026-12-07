@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="images/shield.webp">
     <meta name="robots" content="noindex">
     <meta name="description" content="Meet the volunteers behind the wigs: the performers and helpers who bring Whimsy Works characters to kids across Ontario.">
-    <link rel="stylesheet" href="styles.css?v=2026-12-06a">
+    <link rel="stylesheet" href="styles.css?v=2026-12-07a">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&display=swap" rel="stylesheet">
@@ -43,7 +43,8 @@
     <main>
         <!-- The cast wall. To add someone: copy one <article class="crew-card">.
              Leads go in .crew-leads with class="crew-card crew-lead ..." and no character
-             list (they play everyone); everyone else goes in .crew-grid. <p class="crew-title"> (a role badge) is optional, and so is
+             list (they play everyone), except anyone named in data-skips="..." (comma-separated),
+             which keeps them out of those chips; everyone else goes in .crew-grid. <p class="crew-title"> (a role badge) is optional, and so is
              data-teaser="..." (a question about one of their answers, shown on the polaroid).
              The characters list powers the "Who plays...?" chips, and the answers
              open in the backstage card when someone taps the photo. -->
@@ -57,17 +58,17 @@
                 <div class="cast-wall">
                     <p class="kicker cast-row-label">running the show</p>
                     <div class="crew-leads">
-                        <article class="crew-card crew-lead taped tape-coral" data-teaser="What's Catie's day job?">
+                        <article class="crew-card crew-lead taped tape-coral" data-teaser="What's Catie's day job?" data-skips="Spider-Man, Superman, Captain America">
                             <img class="crew-photo" src="images/cast-catie.webp" alt="Catie as Belle, smiling in her golden ballgown in a garden" loading="lazy">
                             <h3 class="crew-name">Catie</h3>
-                            <p class="crew-title">Founder</p>
+                            <p class="crew-title">Founder &amp; Co&#8209;Lead</p>
                             <dl class="crew-qa">
                                 <div><dt>Dream character</dt><dd>Katherine Plumber from <em>Newsies</em>.</dd></div>
                                 <div><dt>A costume on my someday list</dt><dd><em>Barbie as the Island Princess</em>.</dd></div>
                                 <div><dt>Day job</dt><dd>When I'm not a princess, I'm lucky enough to be doing surgical robotics research at SickKids!</dd></div>
                             </dl>
                         </article>
-                        <article class="crew-card crew-lead taped tape-sky">
+                        <article class="crew-card crew-lead taped tape-sky" data-skips="Spider-Man, Superman, Captain America">
                             <img class="crew-photo" src="images/cast-nat.webp" alt="Nat as Anna from Frozen, admiring a yellow wildflower in the sunshine" loading="lazy">
                             <h3 class="crew-name">Nat</h3>
                             <p class="crew-title">Volunteer Coordinator &amp; Co&#8209;Lead</p>
@@ -139,7 +140,17 @@
                                 <div><dt>Karaoke song</dt><dd>&ldquo;Bring Me to Life&rdquo; by Evanescence. Maybe not the most princess-y choice, but it's so much fun to sing, especially with a group!</dd></div>
                             </dl>
                         </article>
-                        <article class="crew-card taped">
+                        <article class="crew-card taped" data-teaser="What's Taylor's comfort watch?">
+                            <img class="crew-photo" src="images/cast-taylor.webp" alt="Taylor as Cinderella, smiling and waving a white-gloved hand" loading="lazy">
+                            <h3 class="crew-name">Taylor</h3>
+                            <ul class="crew-plays" aria-label="Characters"><li>Cinderella</li><li>Supergirl</li></ul>
+                            <dl class="crew-qa">
+                                <div><dt>Favourite characters to play</dt><dd>Cinderella or Supergirl!</dd></div>
+                                <div><dt>Dream character</dt><dd>Barbie in <em>The Island Princess</em>, or any Barbie character!</dd></div>
+                                <div><dt>Comfort watch</dt><dd><em>TMNT</em> or <em>Transformers</em>. It doesn't matter which movie or show: I've seen them all, and I love them all.</dd></div>
+                            </dl>
+                        </article>
+                        <article class="crew-card taped tape-sky">
                             <img class="crew-photo" src="images/cast-volunteer-5.webp" alt="A Whimsy Works volunteer in costume" loading="lazy">
                             <h3 class="crew-name">Volunteer name</h3>
                             <ul class="crew-plays" aria-label="Characters"><li>Anna</li></ul>
@@ -208,6 +219,6 @@
         </div>
     </footer>
 
-    <script src="script.js?v=2026-12-06a"></script>
+    <script src="script.js?v=2026-12-07a"></script>
 </body>
 </html>
