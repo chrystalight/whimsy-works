@@ -529,25 +529,195 @@ document.addEventListener('DOMContentLoaded', function() {
         mirror.addEventListener('mouseleave', () => clearInterval(flipTimer));
     }
 
-    // Meet the Cast: long character lists show the first few, then "+N more"
-    document.querySelectorAll('.crew-plays').forEach(list => {
-        const SHOW = 5;
-        const items = list.querySelectorAll('li');
-        if (items.length <= SHOW + 1) return;
-        items.forEach((li, i) => { if (i >= SHOW) li.hidden = true; });
-        const moreItem = document.createElement('li');
-        moreItem.className = 'crew-more-item';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'crew-more';
-        btn.textContent = `+${items.length - SHOW} more`;
-        btn.addEventListener('click', () => {
-            items.forEach(li => { li.hidden = false; });
-            moreItem.remove();
+    // Meet the Cast: polaroid wall, "Who plays...?" chips, and the backstage card.
+    // Each <article class="crew-card"> holds its own characters (.crew-plays) and
+    // answers (.crew-qa); here they're hidden on the wall and shown in a <dialog>.
+    const castWall = document.querySelector('.cast-wall');
+    if (castWall) {
+        const cards = Array.from(castWall.querySelectorAll('.crew-card'));
+        const isPlaceholder = text => /^character$/i.test(text);
+        const playsOf = card => Array.from(card.querySelectorAll('.crew-plays li'))
+            .map(li => li.textContent.trim())
+            .filter(text => text && !isPlaceholder(text));
+        const nameOf = card => (card.querySelector('.crew-name') || {}).textContent || 'this volunteer';
+        // Leads have no character list because they play everyone
+        const isAllRounder = card => card.classList.contains('crew-lead') && playsOf(card).length === 0;
+        const allRounders = cards.filter(isAllRounder).map(card => nameOf(card).trim());
+        castWall.classList.add('cast-js');
+
+        // Backstage card
+        const dialog = document.createElement('dialog');
+        dialog.className = 'cast-dialog';
+        dialog.setAttribute('aria-labelledby', 'cast-dialog-name');
+        dialog.innerHTML = `
+            <div class="cast-sheet">
+                <button type="button" class="cast-close" aria-label="Close">&times;</button>
+                <figure class="snap taped tape-sky"></figure>
+                <div class="cast-sheet-body">
+                    <p class="kicker">backstage with</p>
+                    <h2 id="cast-dialog-name" tabindex="-1"></h2>
+                    <div class="cast-sheet-title"></div>
+                    <p class="cast-label">you might meet me as&hellip;</p>
+                    <ul class="crew-plays" aria-label="Characters"></ul>
+                    <div class="cast-sheet-qa"></div>
+                </div>
+                <nav class="cast-sheet-nav" aria-label="More of the cast">
+                    <button type="button" class="cast-prev"></button>
+                    <button type="button" class="cast-next"></button>
+                </nav>
+            </div>`;
+        document.body.appendChild(dialog);
+        const sheet = dialog.querySelector('.cast-sheet');
+        const prevBtn = dialog.querySelector('.cast-prev');
+        const nextBtn = dialog.querySelector('.cast-next');
+        let current = 0;
+
+        function showCast(index) {
+            current = (index + cards.length) % cards.length;
+            const card = cards[current];
+            const name = nameOf(card).trim();
+            const photo = card.querySelector('img');
+
+            const figure = dialog.querySelector('.snap');
+            figure.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = photo ? photo.getAttribute('src') : '';
+            img.alt = photo ? photo.alt : '';
+            const caption = document.createElement('figcaption');
+            caption.textContent = name;
+            figure.append(img, caption);
+            watchForMissingImage(img);
+
+            dialog.querySelector('#cast-dialog-name').textContent = name;
+            const titleBox = dialog.querySelector('.cast-sheet-title');
+            titleBox.innerHTML = '';
+            const title = card.querySelector('.crew-title');
+            if (title) titleBox.appendChild(title.cloneNode(true));
+
+            const plays = playsOf(card);
+            const list = dialog.querySelector('.crew-plays');
+            list.innerHTML = '';
+            plays.forEach(text => {
+                const li = document.createElement('li');
+                li.textContent = text;
+                list.appendChild(li);
+            });
+            const playsAll = isAllRounder(card);
+            list.hidden = plays.length === 0;
+            const label = dialog.querySelector('.cast-label');
+            label.hidden = plays.length === 0 && !playsAll;
+            label.innerHTML = plays.length || !playsAll
+                ? 'you might meet me as&hellip;'
+                : 'you might meet me as&hellip; just about anyone!';
+
+            const qaBox = dialog.querySelector('.cast-sheet-qa');
+            qaBox.innerHTML = '';
+            const qa = card.querySelector('.crew-qa');
+            if (qa) qaBox.appendChild(qa.cloneNode(true));
+
+            prevBtn.textContent = `← ${nameOf(cards[(current - 1 + cards.length) % cards.length]).trim()}`;
+            nextBtn.textContent = `${nameOf(cards[(current + 1) % cards.length]).trim()} →`;
+            sheet.scrollTop = 0;
+        }
+
+        function openCast(index) {
+            showCast(index);
+            if (!dialog.open) dialog.showModal();
+            dialog.querySelector('#cast-dialog-name').focus();
+        }
+
+        prevBtn.addEventListener('click', () => showCast(current - 1));
+        nextBtn.addEventListener('click', () => showCast(current + 1));
+        dialog.querySelector('.cast-close').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+        dialog.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') showCast(current - 1);
+            if (e.key === 'ArrowRight') showCast(current + 1);
         });
-        moreItem.appendChild(btn);
-        list.appendChild(moreItem);
-    });
+        dialog.addEventListener('close', () => {
+            const opener = cards[current].querySelector('.crew-open');
+            if (opener) opener.focus();
+        });
+
+        // Each polaroid: a short "who they play" line, and a button over the whole card
+        cards.forEach((card, i) => {
+            const peek = document.createElement('span');
+            peek.className = 'crew-peek';
+            peek.setAttribute('aria-hidden', 'true');
+            peek.textContent = card.dataset.teaser || 'Peek backstage';
+            card.appendChild(peek);
+            const open = document.createElement('button');
+            open.type = 'button';
+            open.className = 'crew-open';
+            open.setAttribute('aria-haspopup', 'dialog');
+            open.setAttribute('aria-label', `Go backstage with ${nameOf(card).trim()}`);
+            open.addEventListener('click', () => openCast(i));
+            card.appendChild(open);
+        });
+
+        // "Who plays...?" chips: the most-played characters first
+        const finder = document.querySelector('.cast-finder');
+        const counts = new Map();
+        cards.forEach(card => playsOf(card).forEach(text => counts.set(text, (counts.get(text) || 0) + 1)));
+        if (finder && counts.size) {
+            const chipsBox = finder.querySelector('.cast-chips');
+            const status = finder.querySelector('.cast-status');
+            const sorted = Array.from(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+            const SHOW = 8;
+            const chips = [];
+
+            function setFilter(character) {
+                let matches = 0;
+                cards.forEach(card => {
+                    const hit = !!character && (playsOf(card).includes(character) || isAllRounder(card));
+                    card.classList.toggle('is-match', hit);
+                    if (hit && !isAllRounder(card)) matches++;
+                });
+                castWall.classList.toggle('is-filtering', !!character);
+                chips.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.character === (character || ''))));
+                const plus = allRounders.length
+                    ? `, plus ${allRounders.join(' & ')}, who play just about everyone`
+                    : '';
+                status.textContent = character
+                    ? `${matches} of our volunteers ${matches === 1 ? 'plays' : 'play'} ${character}${plus} ✨`
+                    : '';
+            }
+
+            function makeChip(label, character) {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'cast-chip';
+                chip.dataset.character = character;
+                chip.textContent = label;
+                chip.addEventListener('click', () => {
+                    const pressed = chip.getAttribute('aria-pressed') === 'true';
+                    setFilter(pressed || !character ? '' : character);
+                });
+                chips.push(chip);
+                chipsBox.appendChild(chip);
+                return chip;
+            }
+
+            makeChip('Everyone', '');
+            sorted.forEach(([character], i) => {
+                const chip = makeChip(character, character);
+                if (i >= SHOW) chip.hidden = true;
+            });
+            if (sorted.length > SHOW) {
+                const more = document.createElement('button');
+                more.type = 'button';
+                more.className = 'cast-chip cast-chip-more';
+                more.textContent = `+ ${sorted.length - SHOW} more characters`;
+                more.addEventListener('click', () => {
+                    chips.forEach(chip => { chip.hidden = false; });
+                    more.remove();
+                });
+                chipsBox.appendChild(more);
+            }
+            setFilter('');
+            finder.hidden = false;
+        }
+    }
 
     // Sparkle cursor trail
     const sparkleChars = ['\u2728', '\u2B50', '\u00B7', '\u2736', '\u2022'];

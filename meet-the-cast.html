@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="images/shield.webp">
     <meta name="robots" content="noindex">
     <meta name="description" content="Meet the volunteers behind the wigs: the performers and helpers who bring Whimsy Works characters to kids across Ontario.">
-    <link rel="stylesheet" href="styles.css?v=2026-11-23a">
+    <link rel="stylesheet" href="styles.css?v=2026-12-06a">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&display=swap" rel="stylesheet">
@@ -41,168 +41,125 @@
     </section>
 
     <main>
-        <!-- Leads -->
-        <section class="section">
+        <!-- The cast wall. To add someone: copy one <article class="crew-card">.
+             Leads go in .crew-leads with class="crew-card crew-lead ..." and no character
+             list (they play everyone); everyone else goes in .crew-grid. <p class="crew-title"> (a role badge) is optional, and so is
+             data-teaser="..." (a question about one of their answers, shown on the polaroid).
+             The characters list powers the "Who plays...?" chips, and the answers
+             open in the backstage card when someone taps the photo. -->
+        <section class="section cast-wall-section">
             <div class="container">
-                <div class="section-head">
-                    <p class="kicker">running the show</p>
-                    <h2>The leads</h2>
+                <div class="cast-finder" hidden>
+                    <p class="kicker">who plays&hellip;?</p>
+                    <div class="cast-chips" role="group" aria-label="Show the volunteers who play a character"></div>
+                    <p class="cast-status" aria-live="polite"></p>
                 </div>
-                <div class="crew-grid crew-grid-leads">
-                    <article class="crew-card stitched crew-lead">
-                        <figure class="snap taped tape-coral">
-                            <img src="images/cast-catie.webp" alt="Catie as Belle, smiling in her golden ballgown in a garden" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Catie</h3>
+                <div class="cast-wall">
+                    <p class="kicker cast-row-label">running the show</p>
+                    <div class="crew-leads">
+                        <article class="crew-card crew-lead taped tape-coral" data-teaser="What's Catie's day job?">
+                            <img class="crew-photo" src="images/cast-catie.webp" alt="Catie as Belle, smiling in her golden ballgown in a garden" loading="lazy">
+                            <h3 class="crew-name">Catie</h3>
                             <p class="crew-title">Founder</p>
-                            <ul class="crew-plays" aria-label="Characters"><li>Elsa</li><li>Cinderella</li><li>Belle</li><li>Rapunzel</li><li>Supergirl</li><li>Anna</li><li>Ariel</li><li>Merida</li><li>Batgirl</li><li>Spider-Gwen</li><li>Glinda</li><li>Taylor Swift</li><li>Fawn</li><li>Woodland fairy</li><li>Princess Peach</li><li>Jessie</li></ul>
                             <dl class="crew-qa">
                                 <div><dt>Dream character</dt><dd>Katherine Plumber from <em>Newsies</em>.</dd></div>
                                 <div><dt>A costume on my someday list</dt><dd><em>Barbie as the Island Princess</em>.</dd></div>
                                 <div><dt>Day job</dt><dd>When I'm not a princess, I'm lucky enough to be doing surgical robotics research at SickKids!</dd></div>
                             </dl>
-                        </div>
-                    </article>
-                    <article class="crew-card stitched crew-lead">
-                        <figure class="snap taped tape-sky">
-                            <img src="images/cast-nat.webp" alt="Nat in costume" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Nat</h3>
-                            <p class="crew-title">Volunteer Coordinator &amp; Co-Lead</p>
-                            <ul class="crew-plays" aria-label="Characters"><li>Character</li><li>Character</li></ul>
+                        </article>
+                        <article class="crew-card crew-lead taped tape-sky">
+                            <img class="crew-photo" src="images/cast-nat.webp" alt="Nat as Anna from Frozen, admiring a yellow wildflower in the sunshine" loading="lazy">
+                            <h3 class="crew-name">Nat</h3>
+                            <p class="crew-title">Volunteer Coordinator &amp; Co&#8209;Lead</p>
                             <dl class="crew-qa">
                                 <div><dt>Favourite character to play</dt><dd class="crew-placeholder">Which one, and why.</dd></div>
                                 <div><dt>Dream character</dt><dd class="crew-placeholder">Someone they'd love to play one day.</dd></div>
                                 <div><dt>Funniest question a kid has asked me</dt><dd class="crew-placeholder">A sentence or two.</dd></div>
                             </dl>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <!-- Everyone else. To add someone: copy one <article class="crew-card">.
-             The title line (<p class="crew-title">) is optional; leave it out if they don't have one. -->
-        <section class="section section-alt">
-            <div class="container">
-                <div class="section-head">
-                    <p class="kicker">the whole gang</p>
-                    <h2>Our volunteers</h2>
-                </div>
-                <div class="crew-grid">
-                    <article class="crew-card stitched">
-                        <figure class="snap taped">
-                            <img src="images/cast-graydon.webp" alt="Graydon as Superman, hands on hips with his cape flowing" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Graydon</h3>
+                        </article>
+                    </div>
+                    <p class="kicker cast-row-label">the whole gang</p>
+                    <div class="crew-grid">
+                        <article class="crew-card taped" data-teaser="Who's Graydon's dream character?">
+                            <img class="crew-photo" src="images/cast-graydon.webp" alt="Graydon as Superman, hands on hips with his cape flowing" loading="lazy">
+                            <h3 class="crew-name">Graydon</h3>
                             <ul class="crew-plays" aria-label="Characters"><li>Superman</li></ul>
                             <dl class="crew-qa">
                                 <div><dt>Favourite character to play</dt><dd>Definitely Superman! He's the one I relate to the most, and he puts my brown hair to good use.</dd></div>
                                 <div><dt>Dream character</dt><dd>Baymax from Big Hero 6. I want to wear the big inflatable Baymax suit!</dd></div>
                             </dl>
-                        </div>
-                    </article>
-                    <article class="crew-card stitched">
-                        <figure class="snap taped tape-sky">
-                            <img src="images/cast-lucas.webp" alt="Lucas as Spider-Man, striking a web-slinging pose" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Lucas</h3>
+                        </article>
+                        <article class="crew-card taped tape-coral" data-teaser="Where's Lucas's dream event?">
+                            <img class="crew-photo" src="images/cast-lucas.webp" alt="Lucas as Spider-Man, striking a web-slinging pose" loading="lazy">
+                            <h3 class="crew-name">Lucas</h3>
                             <ul class="crew-plays" aria-label="Characters"><li>Spider-Man</li><li>Superman</li><li>Captain America</li></ul>
                             <dl class="crew-qa">
                                 <div><dt>Favourite character to play</dt><dd>Spider-Man! So many kids have him as their favourite superhero, and it really shows at events. I get enough hugs to fill the year.</dd></div>
                                 <div><dt>Dream event venue</dt><dd>A rock climbing gym (as Spider-Man).</dd></div>
                                 <div><dt>Day job</dt><dd>Credit risk consultant.</dd></div>
                             </dl>
-                        </div>
-                    </article>
-                    <article class="crew-card stitched">
-                        <figure class="snap taped tape-coral">
-                            <img src="images/cast-alex.webp" alt="Alex as Captain America, giving a thumbs-up beside the shield" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Alex</h3>
+                        </article>
+                        <article class="crew-card taped" data-teaser="How did Alex find Whimsy Works?">
+                            <img class="crew-photo" src="images/cast-alex.webp" alt="Alex as Captain America, giving a thumbs-up beside the shield" loading="lazy">
+                            <h3 class="crew-name">Alex</h3>
                             <ul class="crew-plays" aria-label="Characters"><li>Kristoff</li><li>Spider-Man</li><li>Superman</li><li>Captain America</li><li>Flynn Rider</li></ul>
                             <dl class="crew-qa">
                                 <div><dt>Dream character</dt><dd>Tough one&hellip; Batman! Or Hiccup (his awkward vibe comes naturally to me).</dd></div>
                                 <div><dt>How I found Whimsy Works</dt><dd>Boyfriend privilege.</dd></div>
                                 <div><dt>Karaoke song</dt><dd>&ldquo;I'm Low on Gas and You Need a Jacket&rdquo;</dd></div>
                             </dl>
-                        </div>
-                    </article>
-                    <article class="crew-card stitched">
-                        <figure class="snap taped">
-                            <img src="images/cast-anna.webp" alt="Anna as Anna from Frozen in her coronation gown, arms out wide in a toy store" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Anna</h3>
+                        </article>
+                        <article class="crew-card taped tape-sky" data-teaser="What do kids always ask Anna?">
+                            <img class="crew-photo" src="images/cast-anna.webp" alt="Anna as Anna from Frozen in her coronation gown, arms out wide in a toy store" loading="lazy">
+                            <h3 class="crew-name">Anna</h3>
                             <ul class="crew-plays" aria-label="Characters"><li>Anna</li><li>Supergirl</li></ul>
                             <dl class="crew-qa">
                                 <div><dt>First event with Whimsy Works</dt><dd>Whimsy Works' first ever Trick or Suite!! Truly a magical event. I'll never forget the &ldquo;tackle hug&rdquo; I got as Anna that day :)</dd></div>
                                 <div><dt>Question I get asked the most</dt><dd>Everyone's always wondering why Olaf didn't join us&hellip; I'd like to think someday he might, but someone's gotta look after Arendelle while we're away!</dd></div>
                                 <div><dt>Day job</dt><dd>I'm an engineering graduate researcher at a prosthetics lab, looking at improving bone health for people with amputations. Very different from being a princess, but learning from patients is magical in its own way!</dd></div>
                             </dl>
-                        </div>
-                    </article>
-                    <article class="crew-card stitched">
-                        <figure class="snap taped">
-                            <img src="images/cast-spoolie.webp" alt="Spoolie as Rapunzel, laughing in a pink gown with flowers woven through her long braid" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Spoolie</h3>
+                        </article>
+                        <article class="crew-card taped tape-coral" data-teaser="What's in Spoolie's emergency bag?">
+                            <img class="crew-photo" src="images/cast-spoolie.webp" alt="Spoolie as Rapunzel, laughing in a pink gown with flowers woven through her long braid" loading="lazy">
+                            <h3 class="crew-name">Spoolie</h3>
                             <ul class="crew-plays" aria-label="Characters"><li>Rapunzel</li><li>Belle</li><li>Elsa</li><li>Snow White</li><li>Tinker Bell</li><li>Sleeping Beauty</li></ul>
                             <dl class="crew-qa">
                                 <div><dt>Always in my costume emergency bag</dt><dd>Ribbon, tiny scissors, and, surprisingly enough, a garment tagging machine! You never know when you'll need to be extra resourceful!</dd></div>
                                 <div><dt>The costume I'm proudest of</dt><dd>A Ronald McDonald-inspired costume! I love to clown around, and it gives me the confidence to get silly. I also love the fire-truck reds and yellows I used. I designed it myself from start to finish, inspired by a character I was already fond of!</dd></div>
                                 <div><dt>Day job</dt><dd>I work in retail, but I'm also a folk-punk musician! Someday I'd love to combine music performance and cosplay.</dd></div>
                             </dl>
-                        </div>
-                    </article>
-                    <article class="crew-card stitched">
-                        <figure class="snap taped">
-                            <img src="images/cast-oliver.webp" alt="Oliver as Rosetta the garden fairy, flashing a peace sign in a pink gown and wings" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Oliver</h3>
+                        </article>
+                        <article class="crew-card taped tape-sky" data-teaser="What's Oliver's favourite event?">
+                            <img class="crew-photo" src="images/cast-oliver.webp" alt="Oliver as Rosetta the garden fairy, flashing a peace sign in a pink gown and wings" loading="lazy">
+                            <h3 class="crew-name">Oliver</h3>
                             <ul class="crew-plays" aria-label="Characters"><li>Belle</li><li>Ariel</li><li>Cinderella</li><li>Rosetta</li><li>Elsa</li></ul>
                             <dl class="crew-qa">
                                 <div><dt>Favourite characters to play</dt><dd>Princess Ariel, Rosetta the Garden Fairy, and, outside of Whimsy, Auriana from <em>LoliRock</em>! I love playing high-energy, fun characters the most!</dd></div>
                                 <div><dt>Favourite event to come back to</dt><dd>Starlight's Trick or Suite! It's always an incredible experience. I love seeing how each room is decorated, all the fun costumes on the trick-or-treaters, and the community around the event. It doesn't hurt that Halloween is also my favourite holiday, and I love the chance to spread the spooky cheer!</dd></div>
                                 <div><dt>Karaoke song</dt><dd>&ldquo;Bring Me to Life&rdquo; by Evanescence. Maybe not the most princess-y choice, but it's so much fun to sing, especially with a group!</dd></div>
                             </dl>
-                        </div>
-                    </article>
-                    <article class="crew-card stitched">
-                        <figure class="snap taped tape-sky">
-                            <img src="images/cast-volunteer-5.webp" alt="A Whimsy Works volunteer in costume" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Volunteer name</h3>
+                        </article>
+                        <article class="crew-card taped">
+                            <img class="crew-photo" src="images/cast-volunteer-5.webp" alt="A Whimsy Works volunteer in costume" loading="lazy">
+                            <h3 class="crew-name">Volunteer name</h3>
                             <ul class="crew-plays" aria-label="Characters"><li>Anna</li></ul>
                             <dl class="crew-qa">
                                 <div><dt>Favourite character to play</dt><dd class="crew-placeholder">Which one, and why.</dd></div>
                                 <div><dt>Dream character</dt><dd class="crew-placeholder">Someone they'd love to play one day.</dd></div>
                                 <div><dt>Funniest question a kid has asked me</dt><dd class="crew-placeholder">A sentence or two.</dd></div>
                             </dl>
-                        </div>
-                    </article>
-                    <article class="crew-card stitched">
-                        <figure class="snap taped tape-coral">
-                            <img src="images/cast-volunteer-6.webp" alt="A Whimsy Works volunteer in costume" loading="lazy">
-                        </figure>
-                        <div class="crew-body">
-                            <h3>Volunteer name</h3>
+                        </article>
+                        <article class="crew-card taped tape-coral">
+                            <img class="crew-photo" src="images/cast-volunteer-6.webp" alt="A Whimsy Works volunteer in costume" loading="lazy">
+                            <h3 class="crew-name">Volunteer name</h3>
                             <ul class="crew-plays" aria-label="Characters"><li>Superman</li></ul>
                             <dl class="crew-qa">
                                 <div><dt>Favourite character to play</dt><dd class="crew-placeholder">Which one, and why.</dd></div>
                                 <div><dt>Dream character</dt><dd class="crew-placeholder">Someone they'd love to play one day.</dd></div>
                                 <div><dt>Funniest question a kid has asked me</dt><dd class="crew-placeholder">A sentence or two.</dd></div>
                             </dl>
-                        </div>
-                    </article>
+                        </article>
+                    </div>
                 </div>
             </div>
         </section>
@@ -251,6 +208,6 @@
         </div>
     </footer>
 
-    <script src="script.js?v=2026-11-23a"></script>
+    <script src="script.js?v=2026-12-06a"></script>
 </body>
 </html>

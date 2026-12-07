@@ -19,7 +19,14 @@ and community events across Ontario at no cost.
   `volunteer.html`, `trickorsuite.html`, `trickorsuite-montreal.html`.
 - `meet-the-cast.html` (volunteer profiles) is **unlisted** on purpose: no nav or
   footer link anywhere, plus `noindex`. Don't link to it until Catie says so.
-  Add a volunteer = copy one `<article class="crew-card">`; the title pill is optional.
+  It's a wall of taped polaroids: add a volunteer = copy one `<article class="crew-card">`
+  into `.crew-grid`. Catie and Nat sit in their own featured `.crew-leads` row (`crew-lead`)
+  with no character list, since they play everyone.
+  The role badge (`.crew-title`) is optional, and so is `data-teaser="…"` on the article (a
+  question about one of their answers, e.g. "What's in Spoolie's emergency bag?"; without it
+  the tab says "peek backstage"). `script.js` builds the "Who plays…?" chips from every
+  card's `.crew-plays` list, adds that teaser tab, and opens the full answers
+  (`.crew-qa`) in a backstage `<dialog>`.
 - `styles.css` — all styling (shared across pages). Pages load it (and the JS)
   with a `?v=YYYY-MM-DD` suffix; bump it on every page when CSS/JS changes so
   phones don't keep a stale cached copy.
