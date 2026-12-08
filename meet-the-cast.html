@@ -6,8 +6,8 @@
     <title>Meet the Cast - Whimsy Works</title>
     <link rel="icon" type="image/png" href="images/shield.webp">
     <meta name="robots" content="noindex">
-    <meta name="description" content="Meet the volunteers behind the wigs: the performers and helpers who bring Whimsy Works characters to kids across Ontario.">
-    <link rel="stylesheet" href="styles.css?v=2026-12-08a">
+    <meta name="description" content="Meet the volunteers behind the magic: the performers and helpers who bring Whimsy Works characters to kids across Ontario.">
+    <link rel="stylesheet" href="styles.css?v=2026-12-08b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@
     <!-- Page Hero -->
     <section class="page-hero">
         <div class="page-hero-content">
-            <p class="kicker">the people under the wigs</p>
+            <p class="kicker">the people behind the magic</p>
             <h1>Meet the cast</h1>
             <p>Every character at a Whimsy Works visit is played by a volunteer who gave up their afternoon to be there. Here are a few of the people who make the magic happen.</p>
         </div>
@@ -53,9 +53,11 @@
         <section class="section cast-wall-section">
             <div class="container">
                 <div class="cast-finder" hidden>
-                    <p class="kicker">who plays&hellip;?</p>
-                    <div class="cast-chips" role="group" aria-label="Show the volunteers who play a character"></div>
-                    <p class="cast-status" aria-live="polite"></p>
+                    <button type="button" class="cast-finder-toggle" aria-expanded="false" aria-controls="cast-finder-panel">psst&hellip; who plays who? ✨</button>
+                    <div class="cast-finder-panel" id="cast-finder-panel" hidden>
+                        <div class="cast-chips" role="group" aria-label="Show the volunteers who play a character"></div>
+                        <p class="cast-status" aria-live="polite"></p>
+                    </div>
                 </div>
                 <div class="cast-wall">
                     <p class="kicker cast-row-label">running the show</p>
@@ -247,6 +249,6 @@
         </div>
     </footer>
 
-    <script src="script.js?v=2026-12-08a"></script>
+    <script src="script.js?v=2026-12-08b"></script>
 </body>
 </html>

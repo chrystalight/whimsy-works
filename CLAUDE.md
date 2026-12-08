@@ -26,7 +26,7 @@ and community events across Ontario at no cost.
   question about one of their answers, e.g. "What's in Spoolie's emergency bag?"; without it
   the tab says "peek backstage"). Optional `data-offstage="images/cast-NAME-offstage.webp"`
   adds an out-of-costume polaroid overlapping the backstage photo, captioned per person with
-  `data-offstage-caption="…"` (the costume photo then has no caption); tapping swaps them. Leads can skip chips with `data-skips="Spider-Man, Superman, …"`. `script.js` builds the "Who plays…?" chips from every
+  `data-offstage-caption="…"` (the costume photo then has no caption); tapping swaps them. Leads can skip chips with `data-skips="Spider-Man, Superman, …"`. `script.js` builds the "Who plays…?" chips (tucked behind a small "psst… who plays who?" toggle) from every
   card's `.crew-plays` list, adds that teaser tab, and opens the full answers
   (`.crew-qa`) in a backstage `<dialog>`.
 - `styles.css` — all styling (shared across pages). Pages load it (and the JS)

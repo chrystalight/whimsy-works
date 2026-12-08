@@ -562,9 +562,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p class="kicker">backstage with</p>
                     <h2 id="cast-dialog-name" tabindex="-1"></h2>
                     <div class="cast-sheet-title"></div>
+                    <div class="cast-sheet-qa"></div>
                     <p class="cast-label">you might meet me as&hellip;</p>
                     <ul class="crew-plays" aria-label="Characters"></ul>
-                    <div class="cast-sheet-qa"></div>
                 </div>
                 <nav class="cast-sheet-nav" aria-label="More of the cast">
                     <button type="button" class="cast-prev"></button>
@@ -751,6 +751,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 chipsBox.appendChild(more);
             }
             setFilter('');
+
+            // Tucked away like an Easter egg: one small link that opens the chips
+            const toggle = finder.querySelector('.cast-finder-toggle');
+            const panel = finder.querySelector('.cast-finder-panel');
+            toggle.addEventListener('click', () => {
+                const open = panel.hidden;
+                panel.hidden = !open;
+                toggle.setAttribute('aria-expanded', String(open));
+                if (!open) setFilter('');
+            });
             finder.hidden = false;
         }
     }
