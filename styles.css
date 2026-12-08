@@ -1631,8 +1631,35 @@ html:has(.cast-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .cast-dialog[open] .cast-sheet { animation: none; }
 }
-.cast-sheet .snap { --ratio: 1 / 1; --tilt: -2.5deg; --tape-tilt: -5deg; align-self: start; margin-top: 0.5rem; }
-.cast-sheet .snap figcaption { font-size: 2rem; font-weight: 700; padding: 0.5rem 0.4rem 0.8rem; }
+.cast-photos { display: grid; align-self: start; margin-top: 0.5rem; }
+.cast-sheet .snap { --ratio: 1 / 1; --tilt: -2.5deg; --tape-tilt: -5deg; }
+.cast-sheet .cast-main figcaption { font-size: 2rem; font-weight: 700; padding: 0.5rem 0.4rem 0.8rem; }
+/* Two overlapping polaroids: costume behind on the left, out-of-costume in front on the right */
+.cast-photos > * { grid-area: 1 / 1; }
+.cast-photos.has-offstage .cast-main { width: 80%; align-self: start; }
+.cast-main:not(:has(figcaption)) { padding-bottom: 30px; }
+.cast-offstage {
+    z-index: 4;
+    justify-self: end;
+    align-self: start;
+    width: 76%;
+    margin: 48% -1.25rem 0 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.cast-offstage .snap { --tilt: 5deg; transition: transform 0.2s ease; }
+.cast-offstage .snap:not(:has(figcaption)) { padding-bottom: 30px; }
+.cast-offstage .snap figcaption { font-size: 1.2rem; line-height: 1.1; padding: 0.4rem 0.3rem 0.6rem; color: var(--coral-deep); }
+.cast-offstage:hover .snap { transform: rotate(2.5deg) translateY(-4px) scale(1.03); }
+.cast-photos.has-offstage .cast-main { cursor: pointer; transition: transform 0.2s ease; }
+.cast-photos.costume-front .cast-main { z-index: 5; }
+.cast-photos.has-offstage:not(.costume-front) .cast-main:hover { transform: rotate(-4deg) translateY(-4px); }
+.cast-offstage:focus-visible { outline: 3px solid var(--coral-deep); outline-offset: 4px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+    .cast-offstage .snap, .cast-photos.has-offstage .cast-main { transition: none; }
+}
 .cast-sheet .placeholder-image img { min-height: 0; aspect-ratio: 1 / 1; color: transparent; }
 .cast-sheet-body h2 { font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1.05; }
 .cast-sheet-body h2:focus { outline: none; }
@@ -1727,7 +1754,8 @@ html:has(.cast-dialog[open]) { overflow: hidden; }
     .crew-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.5rem; padding-inline: 0.5rem; }
     .crew-name { font-size: 1.7rem; }
     .cast-sheet { grid-template-columns: 1fr; padding: 2.75rem 1.4rem 1.25rem; gap: 1.25rem; }
-    .cast-sheet .snap { width: min(240px, 80%); justify-self: center; }
+    .cast-photos { width: min(260px, 78%); justify-self: center; }
+    .cast-offstage .snap figcaption { font-size: 1.05rem; }
     .cast-sheet-body { text-align: center; }
     .cast-sheet .crew-plays { justify-content: center; }
     .cast-sheet .crew-qa { text-align: left; }

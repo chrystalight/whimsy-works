@@ -554,7 +554,10 @@ document.addEventListener('DOMContentLoaded', function() {
         dialog.innerHTML = `
             <div class="cast-sheet">
                 <button type="button" class="cast-close" aria-label="Close">&times;</button>
-                <figure class="snap taped tape-sky"></figure>
+                <div class="cast-photos">
+                    <figure class="snap taped tape-sky cast-main"></figure>
+                    <button type="button" class="cast-offstage" hidden><figure class="snap"></figure></button>
+                </div>
                 <div class="cast-sheet-body">
                     <p class="kicker">backstage with</p>
                     <h2 id="cast-dialog-name" tabindex="-1"></h2>
@@ -572,23 +575,52 @@ document.addEventListener('DOMContentLoaded', function() {
         const sheet = dialog.querySelector('.cast-sheet');
         const prevBtn = dialog.querySelector('.cast-prev');
         const nextBtn = dialog.querySelector('.cast-next');
+        const offstageBtn = dialog.querySelector('.cast-offstage');
         let current = 0;
+
+        function fillSnap(figure, src, alt, text) {
+            figure.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = alt;
+            figure.appendChild(img);
+            if (text) {
+                const caption = document.createElement('figcaption');
+                caption.textContent = text;
+                figure.appendChild(caption);
+            }
+            watchForMissingImage(img);
+        }
+
+        // Costume photo, plus an optional out-of-costume snap (data-offstage, captioned with
+        // data-offstage-caption) overlapping it; tapping either brings the one behind to the front
+        const photosBox = dialog.querySelector('.cast-photos');
+        function showPhotos() {
+            const card = cards[current];
+            const name = nameOf(card).trim();
+            const photo = card.querySelector('img');
+            const offSrc = card.dataset.offstage;
+            fillSnap(dialog.querySelector('.cast-main'),
+                photo ? photo.getAttribute('src') : '', photo ? photo.alt : '', offSrc ? '' : name);
+            offstageBtn.hidden = !offSrc;
+            photosBox.classList.toggle('has-offstage', !!offSrc);
+            photosBox.classList.remove('costume-front');
+            if (offSrc) {
+                fillSnap(offstageBtn.querySelector('.snap'), offSrc, `${name} out of costume`, card.dataset.offstageCaption || '');
+                offstageBtn.setAttribute('aria-label', `Swap ${name}'s photos`);
+            }
+        }
+        function swapPhotos() {
+            if (photosBox.classList.contains('has-offstage')) photosBox.classList.toggle('costume-front');
+        }
+        offstageBtn.addEventListener('click', swapPhotos);
+        dialog.querySelector('.cast-main').addEventListener('click', swapPhotos);
 
         function showCast(index) {
             current = (index + cards.length) % cards.length;
             const card = cards[current];
             const name = nameOf(card).trim();
-            const photo = card.querySelector('img');
-
-            const figure = dialog.querySelector('.snap');
-            figure.innerHTML = '';
-            const img = document.createElement('img');
-            img.src = photo ? photo.getAttribute('src') : '';
-            img.alt = photo ? photo.alt : '';
-            const caption = document.createElement('figcaption');
-            caption.textContent = name;
-            figure.append(img, caption);
-            watchForMissingImage(img);
+            showPhotos();
 
             dialog.querySelector('#cast-dialog-name').textContent = name;
             const titleBox = dialog.querySelector('.cast-sheet-title');

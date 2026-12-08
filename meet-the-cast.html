@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="images/shield.webp">
     <meta name="robots" content="noindex">
     <meta name="description" content="Meet the volunteers behind the wigs: the performers and helpers who bring Whimsy Works characters to kids across Ontario.">
-    <link rel="stylesheet" href="styles.css?v=2026-12-07a">
+    <link rel="stylesheet" href="styles.css?v=2026-12-08a">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&display=swap" rel="stylesheet">
@@ -46,6 +46,8 @@
              list (they play everyone), except anyone named in data-skips="..." (comma-separated),
              which keeps them out of those chips; everyone else goes in .crew-grid. <p class="crew-title"> (a role badge) is optional, and so is
              data-teaser="..." (a question about one of their answers, shown on the polaroid).
+             data-offstage="images/cast-NAME-offstage.webp" (optional) adds an out-of-costume photo in the backstage card,
+             with its own caption in data-offstage-caption="...".
              The characters list powers the "Who plays...?" chips, and the answers
              open in the backstage card when someone taps the photo. -->
         <section class="section cast-wall-section">
@@ -58,7 +60,7 @@
                 <div class="cast-wall">
                     <p class="kicker cast-row-label">running the show</p>
                     <div class="crew-leads">
-                        <article class="crew-card crew-lead taped tape-coral" data-teaser="What's Catie's day job?" data-skips="Spider-Man, Superman, Captain America">
+                        <article class="crew-card crew-lead taped tape-coral" data-teaser="What's Catie's day job?" data-offstage="images/cast-catie-offstage.webp" data-offstage-caption="I graduated from Waterloo Eng in 2026!" data-skips="Spider-Man, Superman, Captain America">
                             <img class="crew-photo" src="images/cast-catie.webp" alt="Catie as Belle, smiling in her golden ballgown in a garden" loading="lazy">
                             <h3 class="crew-name">Catie</h3>
                             <p class="crew-title">Founder &amp; Co&#8209;Lead</p>
@@ -239,6 +241,6 @@
         </div>
     </footer>
 
-    <script src="script.js?v=2026-12-07a"></script>
+    <script src="script.js?v=2026-12-08a"></script>
 </body>
 </html>
