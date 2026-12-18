@@ -17,13 +17,13 @@ and community events across Ontario at no cost.
 - Pages (repo root): `index.html` (home), `events.html` (Event Calendar),
   `book.html`, `princesses.html`, `superheros.html`, `more-characters.html`,
   `volunteer.html`, `trickorsuite.html`, `trickorsuite-montreal.html`.
-- `meet-the-cast.html` (volunteer profiles) is **unlisted** on purpose: no nav or
-  footer link anywhere, plus `noindex`. Don't link to it until Catie says so.
+- `meet-the-cast.html` (volunteer profiles) is listed in the header nav (as "Meet the Cast")
+  and the footer's "Around the site" list on every page (Catie, Dec 2026).
   It's a wall of taped polaroids: add a volunteer = copy one `<article class="crew-card">`
   into `.crew-grid`. Catie and Nat sit in their own featured `.crew-leads` row (`crew-lead`)
   with no character list, since they play everyone.
   The role badge (`.crew-title`) is optional, and so is `data-teaser="…"` on the article (a
-  question about one of their answers, e.g. "What's in Spoolie's emergency bag?"; without it
+  question about one of their answers, e.g. "What's in Spooli's emergency bag?"; without it
   the tab says "peek backstage"). Optional `data-offstage="images/cast-NAME-offstage.webp"`
   adds an out-of-costume polaroid overlapping the backstage photo, captioned per person with
   `data-offstage-caption="…"` (the costume photo then has no caption); tapping swaps them. Leads can skip chips with `data-skips="Spider-Man, Superman, …"`. `script.js` builds the "Who plays…?" chips (tucked behind a small "psst… who plays who?" toggle) from every
@@ -78,7 +78,7 @@ and community events across Ontario at no cost.
   (card with a dashed seam), `.kicker` (handwritten line above a heading),
   `.squiggle` (hand-drawn underline).
 - The header and footer are identical on every page; when changing one,
-  change all nine pages.
+  change all ten pages. The header collapses to the Menu button at 1100px and narrower.
 - The sparkle cursor trail in `script.js` is beloved — keep it.
 
 ## Adding / updating images
