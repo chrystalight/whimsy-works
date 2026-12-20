@@ -6,7 +6,7 @@
     <title>Volunteer - Whimsy Works</title>
     <link rel="icon" type="image/png" href="images/shield.webp">
     <meta name="description" content="Join our team of volunteer performers and bring magic to children in hospitals and at community events. Make a difference with Whimsy Works.">
-    <link rel="stylesheet" href="styles.css?v=2026-12-20">
+    <link rel="stylesheet" href="styles.css?v=2026-12-20b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&display=swap" rel="stylesheet">
@@ -106,7 +106,30 @@
                     <p class="kicker">want to hear from us?</p>
                     <h2>Sign up for our newsletter</h2>
                     <p>Get more info on specific events, our amazing upcoming collaborations, and the events where we're looking for volunteers and participants. Our newsletter is coming soon, with one email a month, and we promise we won't spam you.</p>
-                    <iframe id="JotFormIFrame-263529122240045" class="newsletter-form" title="Newsletter sign-up" src="https://form.jotform.com/263529122240045" allow="geolocation; microphone; camera; fullscreen" scrolling="no"></iframe>
+                    <!-- Posts straight to the "Whimsy Works Newsletter Sign-up" Jotform form
+                         (q2_textbox0 = first name, q3_email1 = email), into the hidden
+                         iframe below so visitors stay on the page; script.js shows the thank-you. -->
+                    <form class="newsletter-form" id="newsletter-form" action="https://submit.jotform.com/submit/263529122240045" method="POST" target="newsletter-sink" accept-charset="utf-8">
+                        <input type="hidden" name="formID" value="263529122240045">
+                        <input type="hidden" name="simple_spc" id="simple_spc" value="263529122240045">
+                        <div class="newsletter-fields">
+                            <div class="form-group">
+                                <label for="nl-name">First name <span class="optional">(optional)</span></label>
+                                <input type="text" id="nl-name" name="q2_textbox0" autocomplete="given-name">
+                            </div>
+                            <div class="form-group">
+                                <label for="nl-email">Email</label>
+                                <input type="email" id="nl-email" name="q3_email1" autocomplete="email" required>
+                            </div>
+                        </div>
+                        <div class="newsletter-honey" aria-hidden="true">
+                            <label for="nl-website">Leave this empty</label>
+                            <input type="text" id="nl-website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Sign me up</button>
+                    </form>
+                    <p class="newsletter-thanks" id="newsletter-thanks" role="status" hidden>You're on the list! Our first newsletter is coming soon.</p>
+                    <iframe name="newsletter-sink" class="newsletter-sink" title="Newsletter sign-up result" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
             </div>
         </section>
@@ -146,8 +169,6 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jotfor.ms/s/umd/latest/for-form-embed-handler.js"></script>
-    <script>window.jotformEmbedHandler && window.jotformEmbedHandler("iframe[id='JotFormIFrame-263529122240045']", "https://form.jotform.com/");</script>
-    <script src="script.js?v=2026-12-20"></script>
+    <script src="script.js?v=2026-12-20b"></script>
 </body>
 </html>

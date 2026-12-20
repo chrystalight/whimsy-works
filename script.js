@@ -506,6 +506,28 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Newsletter sign-up (volunteer.html): the form posts to Jotform in a hidden
+    // iframe, so we stay on the page and swap the form for a thank-you note.
+    const newsletterForm = document.getElementById('newsletter-form');
+    if (newsletterForm) {
+        const thanks = document.getElementById('newsletter-thanks');
+        const sink = document.querySelector('iframe[name="newsletter-sink"]');
+        const spc = document.getElementById('simple_spc');
+        if (spc) spc.value = '263529122240045-263529122240045';
+        let sent = false;
+        newsletterForm.addEventListener('submit', () => {
+            sent = true;
+            const btn = newsletterForm.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = 'Signing you up…';
+        });
+        sink.addEventListener('load', () => {
+            if (!sent) return;
+            newsletterForm.hidden = true;
+            thanks.hidden = false;
+        });
+    }
+
     // Visitors whose devices ask for less motion skip the sparkle trail and auto-flipping
     const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
