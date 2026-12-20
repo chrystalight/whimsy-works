@@ -1798,6 +1798,7 @@ html:has(.cast-dialog[open]) { overflow: hidden; }
 .newsletter-form .optional { font-weight: 400; color: var(--ink-soft); }
 .newsletter-honey { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .newsletter-sink { display: none; }
+.newsletter-form[hidden] { display: none; }
 .newsletter-thanks { position: relative; z-index: 1; font-family: var(--font-hand); font-size: 1.7rem; font-weight: 700; color: var(--sky-deep); }
 .newsletter-card .newsletter-thanks { color: var(--sky-deep); margin: 0.5rem 0 0; }
 @media (max-width: 540px) { .newsletter-fields { grid-template-columns: 1fr; } .newsletter-form .btn { width: 100%; } }
