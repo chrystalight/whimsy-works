@@ -1787,9 +1787,17 @@ html:has(.cast-dialog[open]) { overflow: hidden; }
     .crew-leads .crew-card { width: min(280px, 100%); }
 }
 
-/* Newsletter sign-up (volunteer.html): the form itself is a Jotform embed */
+/* Newsletter sign-up (volunteer.html): a plain form that posts to Jotform */
 .vol-newsletter { padding-top: 0; }
-.newsletter-card { max-width: 680px; margin: 0 auto; padding: 2.5rem 2rem 1.5rem; text-align: center; background: var(--sky-soft); }
-.newsletter-card p:not(.kicker) { color: var(--ink-soft); margin: 1rem 0 1.25rem; }
+.newsletter-card { max-width: 680px; margin: 0 auto; padding: 2.5rem 2rem 2.25rem; text-align: center; background: var(--sky-soft); }
+.newsletter-card p:not(.kicker) { color: var(--ink-soft); margin: 1rem 0 1.5rem; }
 .newsletter-card .kicker { transform-origin: center; }
-.newsletter-form { position: relative; z-index: 1; display: block; width: 100%; min-height: 300px; border: 0; background: transparent; }
+.newsletter-form { position: relative; z-index: 1; display: grid; gap: 1.25rem; justify-items: center; text-align: left; }
+.newsletter-fields { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1rem; width: 100%; }
+.newsletter-form .form-group input { background: var(--card); }
+.newsletter-form .optional { font-weight: 400; color: var(--ink-soft); }
+.newsletter-honey { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.newsletter-sink { display: none; }
+.newsletter-thanks { position: relative; z-index: 1; font-family: var(--font-hand); font-size: 1.7rem; font-weight: 700; color: var(--sky-deep); }
+.newsletter-card .newsletter-thanks { color: var(--sky-deep); margin: 0.5rem 0 0; }
+@media (max-width: 540px) { .newsletter-fields { grid-template-columns: 1fr; } .newsletter-form .btn { width: 100%; } }
