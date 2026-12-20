@@ -6,7 +6,7 @@
     <title>Volunteer - Whimsy Works</title>
     <link rel="icon" type="image/png" href="images/shield.webp">
     <meta name="description" content="Join our team of volunteer performers and bring magic to children in hospitals and at community events. Make a difference with Whimsy Works.">
-    <link rel="stylesheet" href="styles.css?v=2026-12-18">
+    <link rel="stylesheet" href="styles.css?v=2026-12-20">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&display=swap" rel="stylesheet">
@@ -96,6 +96,20 @@
                 <a href="mailto:info@whimsyworks.ca?subject=Volunteer%20Application" class="btn btn-primary">Email info@whimsyworks.ca</a>
             </div>
         </section>
+
+        <!-- Newsletter sign-up. Sign-ups are saved in Catie's Jotform account
+             ("Whimsy Works Newsletter Sign-up"); export them from Jotform as a CSV
+             to load into whichever newsletter tool we pick. -->
+        <section class="section vol-newsletter" id="newsletter">
+            <div class="container">
+                <div class="newsletter-card stitched">
+                    <p class="kicker">not sure yet?</p>
+                    <h2>Join our newsletter</h2>
+                    <p>Not ready to volunteer, but want to keep hearing from us? Our newsletter is coming soon, and the plan is one email a month about the amazing collaborations and events coming up where we're looking for volunteers and participants. We promise we won't spam you.</p>
+                    <iframe id="JotFormIFrame-263529122240045" class="newsletter-form" title="Newsletter sign-up" src="https://form.jotform.com/263529122240045" allow="geolocation; microphone; camera; fullscreen" scrolling="no"></iframe>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Footer -->
@@ -132,6 +146,8 @@
         </div>
     </footer>
 
-    <script src="script.js?v=2026-12-18"></script>
+    <script src="https://cdn.jotfor.ms/s/umd/latest/for-form-embed-handler.js"></script>
+    <script>window.jotformEmbedHandler && window.jotformEmbedHandler("iframe[id='JotFormIFrame-263529122240045']", "https://form.jotform.com/");</script>
+    <script src="script.js?v=2026-12-20"></script>
 </body>
 </html>

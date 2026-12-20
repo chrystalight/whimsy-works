@@ -1786,3 +1786,10 @@ html:has(.cast-dialog[open]) { overflow: hidden; }
     .crew-grid { grid-template-columns: minmax(0, 280px); justify-content: center; }
     .crew-leads .crew-card { width: min(280px, 100%); }
 }
+
+/* Newsletter sign-up (volunteer.html): the form itself is a Jotform embed */
+.vol-newsletter { padding-top: 0; }
+.newsletter-card { max-width: 680px; margin: 0 auto; padding: 2.5rem 2rem 1.5rem; text-align: center; background: var(--sky-soft); }
+.newsletter-card p:not(.kicker) { color: var(--ink-soft); margin: 1rem 0 1.25rem; }
+.newsletter-card .kicker { transform-origin: center; }
+.newsletter-form { position: relative; z-index: 1; display: block; width: 100%; min-height: 300px; border: 0; background: transparent; }
