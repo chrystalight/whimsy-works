@@ -523,7 +523,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         sink.addEventListener('load', () => {
             if (!sent) return;
-            newsletterForm.hidden = true;
+            const btn = newsletterForm.querySelector('button[type="submit"]');
+            btn.textContent = 'Yay, signed up!';
+            btn.classList.add('is-done');
             thanks.hidden = false;
         });
     }
