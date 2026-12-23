@@ -78,7 +78,7 @@ and community events across Ontario at no cost.
   (card with a dashed seam), `.kicker` (handwritten line above a heading),
   `.squiggle` (hand-drawn underline).
 - The header and footer are identical on every page; when changing one,
-  change all ten pages. The header collapses to the Menu button at 1100px and narrower.
+  change all ten pages. The header collapses to the Menu button at 1200px and narrower (raised from 1100px when "Wrapped" joined the nav, Dec 2026; nav needs about 1170px).
 - The sparkle cursor trail in `script.js` is beloved — keep it.
 
 ## Adding / updating images

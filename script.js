@@ -814,3 +814,273 @@ document.addEventListener('DOMContentLoaded', function() {
         ).onfinish = () => el.remove();
     });
 });
+
+/* =============================================
+   WHIMSY WRAPPED story player (wrapped.html)
+   Tap right / left (or swipe, or arrow keys) to
+   move through the slides; press and hold, or the
+   pause button, to pause. #play in the address
+   opens it straight away.
+   ============================================= */
+(function () {
+    const root = document.querySelector('.wrapped');
+    if (!root) return;
+
+    const stage = root.querySelector('.wr-stage');
+    const slides = Array.from(root.querySelectorAll('.wr-slide'));
+    const barsEl = root.querySelector('.wr-bars');
+    const countEl = root.querySelector('.wr-count');
+    const live = root.querySelector('.wr-live');
+    const pauseBtn = root.querySelector('[data-wr-pause]');
+    const prevArrow = root.querySelector('[data-wr-prev]');
+    const nextArrow = root.querySelector('[data-wr-next]');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Build the progress bars
+    const bars = slides.map(() => {
+        const s = document.createElement('span');
+        s.appendChild(document.createElement('i'));
+        barsEl.appendChild(s);
+        return s;
+    });
+
+    // Slide 2: a dot for every day of the year, lit on days we were out
+    root.querySelectorAll('.wr-dots').forEach(box => {
+        const days = JSON.parse(box.dataset.days || '{}');
+        const star = box.dataset.star || '';
+        const letters = 'JFMAMJJASOND';
+        let order = 0;
+        for (let m = 1; m <= 12; m++) {
+            const row = document.createElement('div');
+            row.className = 'wr-dot-row';
+            row.innerHTML = '<b>' + letters[m - 1] + '</b>';
+            const len = new Date(2026, m, 0).getDate();
+            const lit = days[m] || [];
+            for (let d = 1; d <= len; d++) {
+                const dot = document.createElement('i');
+                if (star === m + '-' + d) {
+                    dot.className = 'star';
+                    dot.style.setProperty('--d', (1.2 + order * 0.035 + 0.4).toFixed(2) + 's');
+                    order++;
+                } else if (lit.indexOf(d) !== -1) {
+                    dot.className = 'on';
+                    dot.style.setProperty('--d', (1.2 + order * 0.035).toFixed(2) + 's');
+                    order++;
+                }
+                row.appendChild(dot);
+            }
+            box.appendChild(row);
+        }
+    });
+
+    // Slide 3: one square per appearance, coloured by kind
+    root.querySelectorAll('.wr-squares').forEach(box => {
+        const split = (box.dataset.split || '').split(',').map(Number);
+        let n = 0;
+        split.forEach((count, kind) => {
+            for (let i = 0; i < count; i++) {
+                const sq = document.createElement('i');
+                sq.className = 'k' + kind;
+                sq.style.setProperty('--d', (0.9 + n * 0.03).toFixed(2) + 's');
+                box.appendChild(sq);
+                n++;
+            }
+        });
+    });
+
+    // Chips and doors pop in one after another
+    root.querySelectorAll('[data-chip-start]').forEach(list => {
+        const start = parseFloat(list.dataset.chipStart) || 0;
+        const step = parseFloat(list.dataset.chipStep) || 0.06;
+        Array.from(list.children).forEach((li, i) => {
+            li.style.setProperty('--d', (start + i * step).toFixed(2) + 's');
+        });
+    });
+
+    let idx = 0;
+    let raf = 0;
+    let started = 0;
+    let elapsed = 0;
+    let paused = false;
+    let lastFocus = null;
+    let countToken = 0;
+
+    function duration(i) { return parseInt(slides[i].dataset.dur, 10) || 6500; }
+
+    function countUps(slide) {
+        const token = ++countToken;
+        slide.querySelectorAll('[data-count]').forEach(el => {
+            const target = parseInt(el.dataset.count, 10);
+            const suffix = el.dataset.suffix || '';
+            if (calm.matches) { el.textContent = target + suffix; return; }
+            const delay = parseInt(el.dataset.delay, 10) || 0;
+            const len = 1100;
+            let t0 = null;
+            let pausedFor = 0;
+            let pauseStart = null;
+            el.textContent = '0';
+            function step(now) {
+                if (token !== countToken) return;
+                if (paused) { if (pauseStart === null) pauseStart = now; requestAnimationFrame(step); return; }
+                if (pauseStart !== null) { pausedFor += now - pauseStart; pauseStart = null; }
+                if (t0 === null) t0 = now;
+                const t = now - t0 - pausedFor - delay;
+                const p = Math.max(0, Math.min(1, t / len));
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.round(target * eased) + (p >= 1 ? suffix : '');
+                if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        });
+    }
+
+    function confetti(slide) {
+        const box = slide.querySelector('.wr-confetti');
+        if (!box) return;
+        box.innerHTML = '';
+        if (calm.matches) return;
+        const colours = ['#F6D68E', '#F0978E', '#A0CBD4', '#FFFDF8', '#FCE1DC'];
+        for (let i = 0; i < 70; i++) {
+            const c = document.createElement('i');
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 30 + Math.random() * 60;
+            c.style.background = colours[i % colours.length];
+            c.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'cqw');
+            c.style.setProperty('--dy', (Math.sin(angle) * dist + 40).toFixed(1) + 'cqh');
+            c.style.setProperty('--r', Math.round(Math.random() * 720 - 360) + 'deg');
+            c.style.setProperty('--d', (0.2 + Math.random() * 0.5).toFixed(2) + 's');
+            c.style.setProperty('--t', (1.8 + Math.random() * 1.6).toFixed(2) + 's');
+            box.appendChild(c);
+        }
+    }
+
+    function show(i) {
+        idx = Math.max(0, Math.min(slides.length - 1, i));
+        const slide = slides[idx];
+        slides.forEach((s, k) => {
+            if (k !== idx) { s.classList.remove('is-active'); s.setAttribute('aria-hidden', 'true'); }
+        });
+        // restart this slide's animations
+        slide.classList.remove('is-active');
+        void slide.offsetWidth;
+        slide.classList.add('is-active');
+        slide.removeAttribute('aria-hidden');
+        stage.dataset.tone = slide.dataset.tone || 'light';
+        bars.forEach((b, k) => {
+            b.classList.toggle('is-done', k < idx);
+            b.classList.toggle('is-now', k === idx);
+            b.firstChild.style.width = k < idx ? '100%' : '0%';
+        });
+        countEl.textContent = (idx + 1) + ' / ' + slides.length;
+        live.textContent = 'Story ' + (idx + 1) + ' of ' + slides.length + ': ' + (slide.getAttribute('aria-label') || '');
+        prevArrow.disabled = idx === 0;
+        nextArrow.disabled = idx === slides.length - 1;
+        countUps(slide);
+        confetti(slide);
+        elapsed = 0;
+        started = performance.now();
+        run();
+    }
+
+    function run() {
+        cancelAnimationFrame(raf);
+        function frame(now) {
+            if (!paused) {
+                const p = Math.min(1, (elapsed + now - started) / duration(idx));
+                bars[idx].firstChild.style.width = (p * 100) + '%';
+                if (p >= 1) {
+                    if (idx < slides.length - 1) { show(idx + 1); return; }
+                    return; // stay on the last slide
+                }
+            }
+            raf = requestAnimationFrame(frame);
+        }
+        raf = requestAnimationFrame(frame);
+    }
+
+    function setPaused(on) {
+        if (on === paused) return;
+        if (on) { elapsed += performance.now() - started; }
+        else { started = performance.now(); }
+        paused = on;
+        root.classList.toggle('is-paused', on);
+        pauseBtn.setAttribute('aria-label', on ? 'Play' : 'Pause');
+    }
+
+    function next() { if (idx < slides.length - 1) show(idx + 1); }
+    function prev() { show(idx > 0 ? idx - 1 : 0); }
+
+    function open() {
+        lastFocus = document.activeElement;
+        root.hidden = false;
+        document.body.classList.add('wr-open');
+        paused = false;
+        root.classList.remove('is-paused');
+        show(0);
+        root.querySelector('[data-wr-close]').focus({ preventScroll: true });
+    }
+
+    function close() {
+        cancelAnimationFrame(raf);
+        countToken++;
+        root.hidden = true;
+        document.body.classList.remove('wr-open');
+        slides.forEach(s => s.classList.remove('is-active'));
+        if (location.hash === '#play') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } }
+        if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+
+    document.querySelectorAll('[data-wrapped-open]').forEach(b => b.addEventListener('click', open));
+    root.querySelector('[data-wr-close]').addEventListener('click', close);
+    pauseBtn.addEventListener('click', () => setPaused(!paused));
+    prevArrow.addEventListener('click', prev);
+    nextArrow.addEventListener('click', next);
+    root.querySelectorAll('[data-wr-replay]').forEach(b => b.addEventListener('click', () => { setPaused(false); show(0); }));
+
+    // Tap, hold and swipe on the stage
+    let downX = 0, downY = 0, downAt = 0, holdTimer = 0, held = false, pointerDown = false;
+    stage.addEventListener('pointerdown', e => {
+        if (e.target.closest('a, button')) return;
+        pointerDown = true;
+        downX = e.clientX; downY = e.clientY; downAt = Date.now(); held = false;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => { if (!paused) { held = true; setPaused(true); } }, 260);
+    });
+    stage.addEventListener('pointerup', e => {
+        if (!pointerDown) return;
+        pointerDown = false;
+        clearTimeout(holdTimer);
+        if (e.target.closest('a, button')) return;
+        if (held) { held = false; setPaused(false); return; }
+        const dx = e.clientX - downX, dy = e.clientY - downY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) next(); else prev(); return; }
+        if (dy > 90 && Math.abs(dy) > Math.abs(dx)) { close(); return; } // swipe down to close
+        const rect = stage.getBoundingClientRect();
+        if (e.clientX - rect.left < rect.width * 0.33) prev(); else next();
+    });
+    stage.addEventListener('pointercancel', () => { pointerDown = false; clearTimeout(holdTimer); if (held) { held = false; setPaused(false); } });
+    stage.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Clicks on the dark backdrop (outside the phone) close it
+    root.addEventListener('click', e => { if (e.target === root) close(); });
+
+    document.addEventListener('keydown', e => {
+        if (root.hidden) return;
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { next(); }
+        else if (e.key === 'ArrowLeft') { prev(); }
+        else if (e.key === ' ' && !e.target.closest('a, button')) { e.preventDefault(); setPaused(!paused); }
+        else if (e.key === 'Tab') {
+            // keep focus inside the player
+            const f = Array.from(root.querySelectorAll('button:not([disabled]), a[href]')).filter(el => el.offsetParent !== null && !el.closest('.wr-slide:not(.is-active)'));
+            if (!f.length) return;
+            const first = f[0], last = f[f.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+    });
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden && !root.hidden) setPaused(true); });
+
+    if (location.hash === '#play') open();
+})();
