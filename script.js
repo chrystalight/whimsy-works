@@ -844,30 +844,38 @@ document.addEventListener('DOMContentLoaded', function() {
         return s;
     });
 
-    // Slide 2: a dot for every day of the year, lit on days we were out
+    // Slide 2: a dot for every day of the year, lit on days we were out,
+    // with our busiest month and longest streak picked out
     root.querySelectorAll('.wr-dots').forEach(box => {
         const days = JSON.parse(box.dataset.days || '{}');
-        const star = box.dataset.star || '';
+        const busiest = parseInt(box.dataset.busiest, 10);
+        const streak = (box.dataset.streak || '').split('-').map(Number); // month-first-last
         const letters = 'JFMAMJJASOND';
         let order = 0;
         for (let m = 1; m <= 12; m++) {
             const row = document.createElement('div');
-            row.className = 'wr-dot-row';
+            row.className = 'wr-dot-row' + (m === busiest ? ' is-busy' : '');
             row.innerHTML = '<b>' + letters[m - 1] + '</b>';
             const len = new Date(2026, m, 0).getDate();
             const lit = days[m] || [];
-            for (let d = 1; d <= len; d++) {
+            for (let d = 1; d <= 31; d++) {
                 const dot = document.createElement('i');
-                if (star === m + '-' + d) {
-                    dot.className = 'star';
-                    dot.style.setProperty('--d', (1.2 + order * 0.035 + 0.4).toFixed(2) + 's');
-                    order++;
+                if (d > len) {
+                    dot.className = 'none';
                 } else if (lit.indexOf(d) !== -1) {
                     dot.className = 'on';
                     dot.style.setProperty('--d', (1.2 + order * 0.035).toFixed(2) + 's');
                     order++;
                 }
                 row.appendChild(dot);
+            }
+            if (streak.length === 3 && streak[0] === m) {
+                // label 4.5cqw + gap 0.55cqw, then each dot 2cqw + gap 0.55cqw
+                const ring = document.createElement('span');
+                ring.className = 'wr-streak';
+                ring.style.left = 'calc(' + (5.05 + (streak[1] - 1) * 2.55 - 0.9).toFixed(2) + 'cqw)';
+                ring.style.width = ((streak[2] - streak[1] + 1) * 2.55 - 0.55 + 1.8).toFixed(2) + 'cqw';
+                row.appendChild(ring);
             }
             box.appendChild(row);
         }
