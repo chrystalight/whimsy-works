@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Map maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="uifonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&display=swap">
+<link id="mapfonts" rel="stylesheet" href="">
+<style>
+:root{--bg:#FBF5EC;--ink:#3B2F2C;--soft:#6B5B55;--line:#E6DACC;--card:#FFFDF8;--accent:#7E5D74}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:20px clamp(16px,3vw,32px) 6px}
+h1{font:900 clamp(30px,4vw,44px)/1.05 'Fraunces',serif;margin:0}
+header p{margin:6px 0 0;color:var(--soft);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;padding:16px clamp(16px,3vw,32px) 40px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:sticky;top:12px;background:#e9e1d6;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+@media(max-width:900px){#stage{position:static}}
+#stage svg{width:100%;max-width:560px;height:auto;box-shadow:0 18px 40px -20px rgba(0,0,0,.45);touch-action:none;cursor:grab;background:#fff}
+#stage svg.drop{cursor:crosshair}
+.hint{font-size:13px;color:var(--soft);text-align:center;max-width:560px;margin:0}
+.panel{display:flex;flex-direction:column;gap:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+details[open]{padding-bottom:14px}
+summary{font:700 18px/1 'Fraunces',serif;padding:14px 0;cursor:pointer;list-style:none}
+summary::after{content:'+';float:right;color:var(--soft)}details[open] summary::after{content:'–'}
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=text],input[type=number],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{resize:vertical;min-height:70px}
+button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.small{min-height:36px;padding:4px 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0 0}
+.check input{width:20px;height:20px}
+.color{display:flex;gap:8px;align-items:center}
+.color input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;padding:2px;background:#fff;flex:none}
+.color input[type=text]{font-family:ui-monospace,monospace;font-size:15px}
+#places{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+#places li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+#places li .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+#places li input[type=text]{padding:6px 8px}
+#places li label{margin:0;font-weight:400;font-size:13px;display:flex;gap:4px;align-items:center}
+.sugg{position:relative}
+#sugg{position:absolute;z-index:5;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:10px;margin:4px 0 0;padding:4px 0;list-style:none;max-height:260px;overflow:auto;display:none;box-shadow:0 12px 30px -12px rgba(0,0,0,.3)}
+#sugg li{padding:8px 12px;cursor:pointer}#sugg li[aria-selected=true],#sugg li:hover{background:#f3ece2}
+#sugg small{color:var(--soft)}
+.note{font-size:13px;color:var(--soft);margin:8px 0 0}
+footer{padding:0 clamp(16px,3vw,32px) 30px;font-size:13px;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Map maker</h1>
+<p>Make a “where we went this year” map for your Instagram, in your own colours and fonts. Add your places, drag the labels where you want them, then download a PNG.</p>
+</header>
+
+<main>
+<section id="stage" aria-label="Map preview">
+<svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" role="img" aria-label="Map preview"></svg>
+<p class="hint" id="hint">Drag the map to move it · drag a label to place it · the sample places are only there to show how it looks.</p>
+<div class="row">
+<button id="dl">Download PNG</button>
+<button id="fit" class="ghost">Fit to my places</button>
+</div>
+</section>
+
+<div class="panel">
+<details open>
+<summary>Your places</summary>
+<label for="search">Add a Canadian town or city</label>
+<div class="sugg"><input id="search" type="text" placeholder="Start typing, e.g. Kingston" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg"><ul id="sugg" role="listbox"></ul></div>
+<div class="row" style="margin-top:8px"><button id="dropbtn" class="ghost small" aria-pressed="false">Or click the map to drop a pin</button><button id="clear" class="ghost small">Remove all</button></div>
+<ul id="places"></ul>
+<p class="note">Tick “HQ” for your home base: it gets the big starred pin, and the distance ring is measured from it.</p>
+</details>
+
+<details open>
+<summary>Words</summary>
+<label class="check"><input type="checkbox" id="showTitle" checked> Show a title on the image</label>
+<label for="kicker">Small handwritten line</label><input id="kicker" type="text">
+<label for="title">Title</label><input id="title" type="text">
+<label class="check"><input type="checkbox" id="showDist" checked> Show the distance to our furthest place</label>
+<label for="caption">Distance caption (a new line starts a new line)</label><textarea id="caption"></textarea>
+<div class="grid2">
+<div><label for="unit">Units</label><select id="unit"><option value="km">km</option><option value="mi">miles</option></select></div>
+<div><label for="labelSize">Label size</label><input id="labelSize" type="number" min="16" max="60" step="1"></div>
+</div>
+<label class="check"><input type="checkbox" id="showWater" checked> Name the lakes</label>
+<label class="check"><input type="checkbox" id="showBorders" checked> Show province and state lines</label>
+</details>
+
+<details>
+<summary>Colours</summary>
+<label for="preset">Start from</label>
+<select id="preset"></select>
+<div id="colors"></div>
+</details>
+
+<details>
+<summary>Fonts</summary>
+<p class="note">Any Google Font works: type its name exactly as it appears on fonts.google.com. Or upload your own font file.</p>
+<div id="fonts"></div>
+<label for="fontfile">Upload a font file (.ttf, .otf, .woff, .woff2)</label>
+<input id="fontfile" type="file" accept=".ttf,.otf,.woff,.woff2">
+<p class="note" id="fontnote">Uploaded fonts show up as “My font” in the lists above.</p>
+</details>
+
+<details>
+<summary>Size and saving</summary>
+<label for="size">Image size</label>
+<select id="size"><option value="1080x1350">Instagram post (1080 × 1350)</option><option value="1080x1080">Square (1080 × 1080)</option><option value="1080x1920">Story (1080 × 1920)</option></select>
+<div class="row" style="margin-top:14px"><button id="save" class="ghost small">Save my settings</button><label class="ghost small" style="margin:0"><span class="sr" style="font-weight:400">Load settings:</span> <input id="load" type="file" accept=".json"></label></div>
+<p class="note">Your settings are also remembered in this browser automatically.</p>
+<button id="reset" class="ghost small" style="margin-top:10px">Start over with the sample</button>
+</details>
+</div>
+</main>
+<footer>Made by Whimsy Works. Map data: Natural Earth (public domain); towns: GeoNames (CC BY 4.0).</footer>
+<div id="toast" role="status"></div>
+
+<script src="geo.js"></script>
+<script>
+{
+const G = window.GEO, NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAR = 'M12 2 C 12.8 8.5, 15.5 11.2, 22 12 C 15.5 12.8, 12.8 15.5, 12 22 C 11.2 15.5, 8.5 12.8, 2 12 C 8.5 11.2, 11.2 8.5, 12 2 Z';
+
+const PRESETS = {
+  'Whimsy (cream + plum)': {bg:'#A0CBD4', land:'#FFFDF8', water:'#A0CBD4', outline:'#3B2F2C', border:'#6B5B55', pin:'#F0978E', hq:'#B4544C', star:'#F6D68E', accent:'#7E5D74', text:'#3B2F2C', halo:'#FFFDF8', waterText:'#4F7486'},
+  'Pink party':            {bg:'#F7C6D0', land:'#FFF8F2', water:'#F7C6D0', outline:'#5A2A3A', border:'#B07A88', pin:'#E86A92', hq:'#B23A63', star:'#FFD86B', accent:'#6C3AA8', text:'#5A2A3A', halo:'#FFF8F2', waterText:'#9C4A66'},
+  'Royal night':           {bg:'#1F2A4A', land:'#2E3C66', water:'#1F2A4A', outline:'#E8D9A8', border:'#8D96B8', pin:'#F2C14E', hq:'#E07A5F', star:'#FFF1C1', accent:'#F2C14E', text:'#FFF6E0', halo:'#1F2A4A', waterText:'#8FA2D6'},
+  'Mint and gold':         {bg:'#BFE3D6', land:'#FFFDF6', water:'#BFE3D6', outline:'#24453D', border:'#6E8F86', pin:'#E9A23B', hq:'#C1532F', star:'#FFE08A', accent:'#2E7D6B', text:'#24453D', halo:'#FFFDF6', waterText:'#3D7A6A'},
+};
+const CLABEL = {bg:'Background', land:'Land', water:'Lakes', outline:'Outlines', border:'Province lines', pin:'Pins', hq:'HQ pin', star:'HQ star', accent:'Distance ring', text:'Text', halo:'Text outline', waterText:'Lake names'};
+const FONTKEYS = {title:'Title font', label:'Place-name font', hand:'Handwritten font'};
+const FONTLIST = ['Fraunces','Atkinson Hyperlegible','Caveat','Poppins','Playfair Display','DM Serif Display','Quicksand','Nunito','Montserrat','Lora','Pacifico','Dancing Script','Satisfy','Great Vibes','Baloo 2','Fredoka','Cormorant Garamond','Josefin Sans','Patrick Hand','Amatic SC'];
+const WEIGHT = {title:900, label:700, hand:700};
+
+const SAMPLE = () => ({
+  size:'1080x1350', preset:'Whimsy (cream + plum)', colors:{...PRESETS['Whimsy (cream + plum)']},
+  fonts:{title:'Fraunces', label:'Atkinson Hyperlegible', hand:'Caveat'},
+  showTitle:true, kicker:'everywhere we went this year', title:'Our map of magic',
+  showDist:true, caption:'from our headquarters\nto our furthest event', unit:'km', labelSize:30,
+  showWater:true, showBorders:true,
+  places:[
+    {name:'Toronto', lat:43.7001, lon:-79.4163, hq:true},
+    {name:'Mississauga', lat:43.5789, lon:-79.6583},
+    {name:'Markham', lat:43.8668, lon:-79.2663},
+    {name:'Hamilton', lat:43.2501, lon:-79.8496},
+    {name:'Barrie', lat:44.4001, lon:-79.6663},
+    {name:'Oshawa', lat:43.9001, lon:-78.8496},
+  ],
+  view:null,
+});
+
+let S, fontFiles = {};
+try { S = JSON.parse(localStorage.getItem('mapmaker-v1')) } catch (e) {}
+if (!S || !S.places) S = SAMPLE();
+const store = () => { try { localStorage.setItem('mapmaker-v1', JSON.stringify(S)) } catch (e) {} };
+const toast = t => { const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.opacity = 0, 2200) };
+
+// ---------- geometry ----------
+const dims = () => S.size.split('x').map(Number);
+const mapTop = () => S.showTitle ? (dims()[1] > 1500 ? 560 : 380) : (dims()[1] > 1500 ? 240 : 60);
+const PAD = 60;
+function fitView() {
+  const ps = S.places.length ? S.places : SAMPLE().places;
+  let a = Math.min(...ps.map(p => p.lat)), b = Math.max(...ps.map(p => p.lat)), c = Math.min(...ps.map(p => p.lon)), d = Math.max(...ps.map(p => p.lon));
+  if (S.showDist) { const r = ringDeg(); if (r) { const h = hq(); a = Math.min(a, h.lat - r.lat); b = Math.max(b, h.lat + r.lat); c = Math.min(c, h.lon - r.lon); d = Math.max(d, h.lon + r.lon) } }
+  const lat0 = (a + b) / 2, cosl = Math.cos(lat0 * Math.PI / 180);
+  const [W, H] = dims(), mw = W - 2 * PAD - 120, mh = H - mapTop() - PAD - 60;
+  const spanX = Math.max((d - c) * cosl, 0.3), spanY = Math.max(b - a, 0.2);
+  const k = Math.min(mw / spanX, mh / spanY) * 0.92;
+  S.view = {lat:lat0, lon:(c + d) / 2, k, lat0};
+}
+function clampView() {
+  const v = S.view, [W, H] = dims(), cosl = Math.cos(v.lat0 * Math.PI / 180);
+  const halfLon = W / 2 / (cosl * v.k), halfLat = (H - mapTop() - PAD) / 2 / v.k + mapTop() / v.k;
+  const minK = Math.max(W / (36 * cosl), H / 12);
+  if (v.k < minK) v.k = minK;
+  const hl = W / 2 / (cosl * v.k), ht = (H) / v.k;
+  v.lon = Math.min(-60 - hl, Math.max(-96 + hl, v.lon));
+  v.lat = Math.min(52.5 - ht * 0.5, Math.max(40.5 + ht * 0.5, v.lat));
+}
+const proj = (lon, lat) => {
+  const v = S.view, [W] = dims(), cosl = Math.cos(v.lat0 * Math.PI / 180);
+  const cy = mapTop() + (dims()[1] - mapTop() - PAD) / 2;
+  return [W / 2 + (lon - v.lon) * cosl * v.k, cy - (lat - v.lat) * v.k];
+};
+const unproj = (x, y) => {
+  const v = S.view, [W] = dims(), cosl = Math.cos(v.lat0 * Math.PI / 180);
+  const cy = mapTop() + (dims()[1] - mapTop() - PAD) / 2;
+  return [v.lon + (x - W / 2) / (cosl * v.k), v.lat - (y - cy) / v.k];
+};
+const hav = (a, b) => { const R = 6371, t = x => x * Math.PI / 180, dl = t(b.lat - a.lat), dn = t(b.lon - a.lon);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)) };
+const hq = () => S.places.find(p => p.hq) || S.places[0];
+function furthest() { const h = hq(); if (!h || S.places.length < 2) return null;
+  let best = null; for (const p of S.places) if (p !== h) { const d = hav(h, p); if (!best || d > best.d) best = {p, d} } return best }
+function ringDeg() { const f = furthest(); if (!f) return null; const h = hq(); const dLat = f.d / 111.2; return {lat:dLat, lon:dLat / Math.cos(h.lat * Math.PI / 180)} }
+const path = rings => rings.map(r => 'M' + r.map(([lo, la]) => proj(lo, la).map(n => n.toFixed(1)).join(' ')).join('L') + 'Z').join('');
+
+// ---------- automatic label spots (until someone drags a label) ----------
+function autoPlace(h, ls) {
+  const boxes = S.places.map(p => { const [x, y] = proj(p.lon, p.lat), r = p === h ? 22 : 13; return [x - r, y - r, x + r, y + r] });
+  const hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  const out = [];
+  S.places.forEach((p, i) => {
+    const [x, y] = proj(p.lon, p.lat), big = p === h, r = big ? 22 : 13, fs = big ? ls * 1.3 : ls, w = p.name.length * fs * 0.55, hh = fs;
+    const opts = [[r + 10, 0], [-(r + 10), 0], [r + 6, -fs * 0.9], [r + 6, fs * 0.9], [-(r + 6), -fs * 0.9], [-(r + 6), fs * 0.9]];
+    let best = null;
+    for (const [dx, dy] of opts) {
+      const x0 = dx < 0 ? x + dx - w : x + dx, b = [x0, y + dy - hh / 2, x0 + w, y + dy + hh / 2];
+      let cost = boxes.reduce((c, bb, j) => c + (j === i ? 0 : hit(b, bb)), 0) + (dx < 0 ? 1 : 0);
+      if (!best || cost < best.cost) best = {cost, dx, dy, b};
+    }
+    boxes.push(best.b); out[i] = {dx:best.dx, dy:best.dy};
+  });
+  return out;
+}
+
+// ---------- draw ----------
+function fontStack(key) { const f = S.fonts[key]; return `'${f}', ${key === 'hand' ? 'cursive' : key === 'title' ? 'serif' : 'sans-serif'}` }
+function draw() {
+  const [W, H] = dims(), C = S.colors, svg = $('map');
+  if (!S.view) fitView();
+  clampView();
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const ls = +S.labelSize || 30, mt = mapTop();
+  let out = `<rect width="${W}" height="${H}" fill="${C.bg}"/>`;
+  out += `<g id="geo"><path d="${path(G.land)}" fill="${C.land}" stroke="${C.outline}" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"/>`;
+  out += `<path d="${path(G.lakes)}" fill="${C.water}" stroke="${C.outline}" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"/>`;
+  if (S.showBorders) out += `<path d="${G.borders.map(l => 'M' + l.map(([lo, la]) => proj(lo, la).map(n => n.toFixed(1)).join(' ')).join('L')).join('')}" fill="none" stroke="${C.border}" stroke-width="3" stroke-dasharray="3 10" stroke-linecap="round"/>`;
+  if (S.showWater) for (const [n, lo, la] of G.water) { const [x, y] = proj(lo, la); if (x > 40 && x < W - 40 && y > mt && y < H - 40 && !S.places.some(p => { const [px, py] = proj(p.lon, p.lat); return Math.abs(px - x) < 170 && Math.abs(py - y) < 45 }))
+    out += `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" font-family="${esc(fontStack('hand'))}" font-weight="700" font-size="${Math.round(ls * 1.05)}" fill="${C.waterText}">${esc(n)}</text>` }
+  out += '</g>';
+  // distance ring
+  const h = hq(), f = S.showDist ? furthest() : null;
+  if (f) {
+    const [hx, hy] = proj(h.lon, h.lat), [fx, fy] = proj(f.p.lon, f.p.lat), rad = Math.hypot(fx - hx, fy - hy);
+    const dist = S.unit === 'mi' ? Math.round(f.d * 0.621371) + ' mi' : Math.round(f.d) + ' km';
+    const pw = 40 + dist.length * ls * 0.62, capH = ((S.caption || '').split('\n').filter(Boolean).length) * ls * 1.1;
+    // pill sits on the ring (bottom, else top, else the line's middle), always level and readable
+    let mx = hx, my = hy + rad, capBelow = true;
+    if (my + 30 + capH + 20 > H - 20) { my = hy - rad; capBelow = false; if (my - 30 - capH < mt + 10) { mx = (hx + fx) / 2; my = (hy + fy) / 2 } }
+    const a2 = 0;
+    const lines = (S.caption || '').split('\n').filter(Boolean);
+    out += `<circle cx="${hx}" cy="${hy}" r="${rad}" fill="${C.accent}" fill-opacity=".08" stroke="${C.accent}" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round"/>`;
+    out += `<path d="M${hx} ${hy}L${fx} ${fy}" stroke-dasharray="1 9" stroke="${C.accent}" stroke-width="4" stroke-linecap="round"/>`;
+    out += `<g transform="translate(${mx} ${my}) rotate(${a2})"><rect x="${-pw / 2}" y="-28" width="${pw}" height="52" rx="26" fill="${C.accent}"/>`;
+    out += `<text x="0" y="11" text-anchor="middle" font-family="${esc(fontStack('title'))}" font-weight="900" font-size="${ls}" fill="${C.halo}">${esc(dist)}</text>`;
+    if (lines.length) out += `<text x="0" y="${capBelow ? 30 + ls * 1.15 : -50 - (lines.length - 1) * ls * 1.1}" text-anchor="middle" font-family="${esc(fontStack('hand'))}" font-weight="700" font-size="${Math.round(ls * 1.1)}" fill="${C.accent}" paint-order="stroke" stroke="${C.halo}" stroke-width="8" stroke-linejoin="round">` +
+      lines.map((l, i) => `<tspan x="0" dy="${i ? ls * 1.1 : 0}">${esc(l)}</tspan>`).join('') + '</text>';
+    out += '</g>';
+  }
+  // pins and labels
+  let pins = '', labels = '';
+  const auto = autoPlace(h, ls);
+  S.places.forEach((p, i) => {
+    const [x, y] = proj(p.lon, p.lat), big = p === h, r = big ? 22 : 13;
+    const lx = x + (p.dx ?? auto[i].dx), ly = y + (p.dy ?? auto[i].dy);
+    if (Math.hypot(lx - x, ly - y) > r + 40) labels += `<path d="M${x} ${y}L${lx} ${ly}" stroke="${C.outline}" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+    pins += `<circle cx="${x}" cy="${y}" r="${r}" fill="${big ? C.hq : C.pin}" stroke="${C.outline}" stroke-width="4"/>`;
+    if (big) pins += `<path transform="translate(${x - 14} ${y - 14}) scale(1.17)" d="${STAR}" fill="${C.star}"/>`;
+    const fs = big ? Math.round(ls * 1.3) : ls, anchor = (p.dx ?? auto[i].dx) < 0 ? 'end' : 'start';
+    labels += `<text class="lbl" data-i="${i}" x="${lx}" y="${ly + fs * 0.35}" text-anchor="${anchor}" font-family="${esc(fontStack('label'))}" font-weight="700" font-size="${fs}" fill="${C.text}" paint-order="stroke" stroke="${C.halo}" stroke-width="10" stroke-linejoin="round" style="cursor:move">${esc(p.name)}</text>`;
+  });
+  out += labels + pins;
+  // title block
+  if (S.showTitle) {
+    const top = H > 1500 ? 260 : 90;
+    out += `<rect x="0" y="0" width="${W}" height="${mt - 20}" fill="${C.bg}"/>`;
+    if (S.kicker) out += `<text x="72" y="${top + 60}" font-family="${esc(fontStack('hand'))}" font-weight="700" font-size="58" fill="${C.accent}" transform="rotate(-3 72 ${top + 60})">${esc(S.kicker)}</text>`;
+    if (S.title) out += `<text id="ttl" x="66" y="${top + 175}" font-family="${esc(fontStack('title'))}" font-weight="900" font-size="120" letter-spacing="-2" fill="${C.text}">${esc(S.title)}</text>`;
+  }
+  svg.innerHTML = out;
+  const tt = svg.querySelector('#ttl');
+  if (tt) { const w = tt.getComputedTextLength(), max = W - 140; if (w > max) tt.setAttribute('font-size', Math.floor(+tt.getAttribute('font-size') * max / w)) }
+  store();
+}
+
+// ---------- fonts ----------
+const families = () => [...new Set(Object.values(S.fonts))].filter(f => !fontFiles[f]);
+function loadFonts() {
+  const fams = families();
+  $('mapfonts').href = fams.length ? 'https://fonts.googleapis.com/css2?' + fams.map(f => 'family=' + f.trim().replace(/ /g, '+') + ':wght@400;700;900').join('&') + '&display=swap' : '';
+  // a family without a 900 weight would make the whole request fail; retry with defaults
+  $('mapfonts').onerror = () => { $('mapfonts').href = 'https://fonts.googleapis.com/css2?' + fams.map(f => 'family=' + f.trim().replace(/ /g, '+')).join('&') + '&display=swap' };
+  document.fonts.ready.then(draw);
+}
+async function embeddedFontCSS() {
+  let css = '';
+  for (const [name, url] of Object.entries(fontFiles)) css += `@font-face{font-family:'${name}';src:url(${url})}`;
+  const fams = families(); if (!fams.length) return css;
+  try {
+    let r = await fetch($('mapfonts').href); let t = await r.text();
+    const urls = [...t.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]);
+    for (const u of [...new Set(urls)]) {
+      const b = await (await fetch(u)).blob();
+      const d = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b) });
+      t = t.split(u).join(d);
+    }
+    css += t;
+  } catch (e) { toast('Couldn’t embed the fonts; the PNG may use a fallback font.') }
+  return css;
+}
+
+// ---------- export ----------
+$('dl').onclick = async () => {
+  const btn = $('dl'); btn.disabled = true; btn.textContent = 'Making your PNG…';
+  try {
+    const [W, H] = dims(), svg = $('map').cloneNode(true);
+    svg.setAttribute('width', W); svg.setAttribute('height', H);
+    const st = document.createElementNS(NS, 'style'); st.textContent = await embeddedFontCSS(); svg.insertBefore(st, svg.firstChild);
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type:'image/svg+xml'});
+    const url = URL.createObjectURL(blob), img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url });
+    await new Promise(r => setTimeout(r, 300));
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(img, 0, 0, W, H);
+    URL.revokeObjectURL(url);
+    const png = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(png); a.download = 'map.png'; document.body.appendChild(a); a.click(); a.remove();
+    toast('Downloaded map.png');
+  } catch (e) { toast('Sorry, the download didn’t work in this browser. Try Chrome or Safari.') }
+  btn.disabled = false; btn.textContent = 'Download PNG';
+};
+
+// ---------- places UI ----------
+function renderPlaces() {
+  const C = S.colors;
+  $('places').innerHTML = S.places.map((p, i) => `<li>
+    <span class="dot" style="background:${p === hq() ? C.hq : C.pin}"></span>
+    <input type="text" data-i="${i}" value="${esc(p.name)}" aria-label="Label for place ${i + 1}">
+    <label><input type="radio" name="hq" data-i="${i}" ${p === hq() ? 'checked' : ''}> HQ</label>
+    <button class="ghost small" data-del="${i}" aria-label="Remove ${esc(p.name)}">✕</button></li>`).join('');
+}
+$('places').addEventListener('input', e => { const i = e.target.dataset.i; if (e.target.type === 'text') { S.places[i].name = e.target.value; draw() } });
+$('places').addEventListener('change', e => { if (e.target.type === 'radio') { S.places.forEach((p, j) => p.hq = j == e.target.dataset.i); renderPlaces(); draw() } });
+$('places').addEventListener('click', e => { const d = e.target.dataset.del; if (d !== undefined) { S.places.splice(+d, 1); renderPlaces(); draw() } });
+$('clear').onclick = () => { S.places = []; renderPlaces(); draw(); toast('All places removed') };
+function addPlace(p) { if (!S.places.length) p.hq = true; S.places.push(p); renderPlaces(); fitView(); draw(); toast('Added ' + p.name) }
+
+// search
+let hits = [], sel = 0;
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function suggest() {
+  const q = norm($('search').value.trim()), box = $('sugg');
+  if (q.length < 2) { box.style.display = 'none'; $('search').setAttribute('aria-expanded', 'false'); return }
+  const PR = {ON:0, QC:1}, score = t => { const n = norm(t[0]); return (n === q ? 0 : n.startsWith(q) ? 10 : 20) + (PR[t[1]] ?? 2) };
+  hits = G.towns.filter(t => norm(t[0]).includes(q)).sort((a, b) => score(a) - score(b) || a[0].localeCompare(b[0])).slice(0, 12);
+  sel = 0;
+  box.innerHTML = hits.length ? hits.map((t, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel}">${esc(t[0])} <small>${esc(t[1])}</small></li>`).join('') : '<li>No match: try “click the map to drop a pin”.</li>';
+  box.style.display = 'block'; $('search').setAttribute('aria-expanded', 'true');
+}
+function pick(i) { const t = hits[i]; if (!t) return; addPlace({name:t[0], lat:t[2], lon:t[3]}); $('search').value = ''; suggest() }
+$('search').addEventListener('input', suggest);
+$('search').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(hits.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));
+    [...$('sugg').children].forEach((li, i) => li.setAttribute('aria-selected', i === sel)) }
+  if (e.key === 'Enter') { e.preventDefault(); pick(sel) }
+  if (e.key === 'Escape') { $('search').value = ''; suggest() }
+});
+$('sugg').addEventListener('mousedown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(+li.dataset.i) } });
+$('search').addEventListener('blur', () => setTimeout(() => { $('sugg').style.display = 'none' }, 150));
+
+// drop-pin mode
+let dropMode = false;
+$('dropbtn').onclick = () => { dropMode = !dropMode; $('dropbtn').setAttribute('aria-pressed', dropMode); $('dropbtn').textContent = dropMode ? 'Click the map now… (tap here to stop)' : 'Or click the map to drop a pin'; $('map').classList.toggle('drop', dropMode) };
+
+// ---------- drag (pan map / move labels) ----------
+const svgPt = e => { const r = $('map').getBoundingClientRect(), [W, H] = dims(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H] };
+let drag = null;
+$('map').addEventListener('pointerdown', e => {
+  const [x, y] = svgPt(e);
+  if (dropMode) { const [lon, lat] = unproj(x, y); addPlace({name:'New place', lat:+lat.toFixed(4), lon:+lon.toFixed(4)}); $('dropbtn').click();
+    setTimeout(() => { const ins = $('places').querySelectorAll('input[type=text]'); const last = ins[ins.length - 1]; last && (last.focus(), last.select()) }, 50); return }
+  const lbl = e.target.closest('.lbl');
+  drag = lbl ? {type:'label', i:+lbl.dataset.i, x, y, p:{...S.places[+lbl.dataset.i]}} : {type:'pan', x, y, v:{...S.view}};
+  $('map').setPointerCapture(e.pointerId);
+});
+$('map').addEventListener('pointermove', e => {
+  if (!drag) return; const [x, y] = svgPt(e), dx = x - drag.x, dy = y - drag.y;
+  if (drag.type === 'label') { const p = S.places[drag.i], r = p === hq() ? 22 : 13; p.dx = (drag.p.dx ?? r + 10) + dx; p.dy = (drag.p.dy ?? 0) + dy }
+  else { const cosl = Math.cos(S.view.lat0 * Math.PI / 180); S.view.lon = drag.v.lon - dx / (cosl * S.view.k); S.view.lat = drag.v.lat + dy / S.view.k }
+  draw();
+});
+['pointerup', 'pointercancel'].forEach(t => $('map').addEventListener(t, () => drag = null));
+$('map').addEventListener('wheel', e => { e.preventDefault(); S.view.k *= e.deltaY < 0 ? 1.08 : 1 / 1.08; draw() }, {passive:false});
+$('fit').onclick = () => { fitView(); draw() };
+$('hint').textContent += ' Scroll (or pinch) on the map to zoom.';
+
+// pinch zoom
+const touches = new Map(); let pinch0 = null;
+$('map').addEventListener('pointerdown', e => { touches.set(e.pointerId, e); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch0 = {d:Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k:S.view.k}; drag = null } });
+$('map').addEventListener('pointermove', e => { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, e);
+  if (pinch0 && touches.size === 2) { const [a, b] = [...touches.values()]; S.view.k = pinch0.k * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch0.d; draw() } });
+['pointerup', 'pointercancel'].forEach(t => $('map').addEventListener(t, e => { touches.delete(e.pointerId); if (touches.size < 2) pinch0 = null }));
+
+// ---------- words, colours, fonts, size ----------
+const bindText = (id, key, fn) => { $(id).value = S[key] ?? ''; $(id).addEventListener('input', () => { S[key] = $(id).type === 'number' ? +$(id).value : $(id).value; fn ? fn() : draw() }) };
+const bindCheck = (id, key, fn) => { $(id).checked = !!S[key]; $(id).addEventListener('change', () => { S[key] = $(id).checked; fn ? fn() : draw() }) };
+bindText('kicker', 'kicker'); bindText('title', 'title'); bindText('caption', 'caption'); bindText('labelSize', 'labelSize');
+bindCheck('showTitle', 'showTitle', () => { fitView(); draw() }); bindCheck('showDist', 'showDist', () => { fitView(); draw() }); bindCheck('showWater', 'showWater'); bindCheck('showBorders', 'showBorders');
+$('unit').value = S.unit; $('unit').onchange = () => { S.unit = $('unit').value; draw() };
+$('size').value = S.size; $('size').onchange = () => { S.size = $('size').value; fitView(); draw() };
+
+$('preset').innerHTML = Object.keys(PRESETS).map(n => `<option>${esc(n)}</option>`).join('') + '<option value="">My own colours</option>';
+$('preset').value = PRESETS[S.preset] ? S.preset : '';
+$('preset').onchange = () => { if (PRESETS[$('preset').value]) { S.preset = $('preset').value; S.colors = {...PRESETS[S.preset]}; renderColors(); renderPlaces(); draw() } };
+function renderColors() {
+  $('colors').innerHTML = Object.keys(CLABEL).map(k => `<label for="c-${k}">${CLABEL[k]}</label><div class="color"><input type="color" id="cp-${k}" value="${S.colors[k]}" aria-label="${CLABEL[k]} colour picker"><input type="text" id="c-${k}" value="${S.colors[k]}" maxlength="7" spellcheck="false"></div>`).join('');
+}
+$('colors').addEventListener('input', e => {
+  const k = e.target.id.replace(/^cp?-/, ''); let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v;
+  if (!/^#[0-9a-fA-F]{6}$/.test(v)) return;
+  S.colors[k] = v; S.preset = ''; $('preset').value = '';
+  if (e.target.type === 'color') $('c-' + k).value = v; else $('cp-' + k).value = v;
+  renderPlaces(); draw();
+});
+renderColors();
+
+function renderFonts() {
+  const opts = [...new Set([...Object.keys(fontFiles), ...FONTLIST, ...Object.values(S.fonts)])];
+  $('fonts').innerHTML = Object.keys(FONTKEYS).map(k => `<label for="f-${k}">${FONTKEYS[k]}</label><input type="text" id="f-${k}" list="fontlist" value="${esc(S.fonts[k])}">`).join('') +
+    `<datalist id="fontlist">${opts.map(o => `<option value="${esc(o)}">`).join('')}</datalist>`;
+}
+let ft; $('fonts').addEventListener('input', e => { const k = e.target.id.slice(2); S.fonts[k] = e.target.value.trim() || 'Atkinson Hyperlegible'; clearTimeout(ft); ft = setTimeout(loadFonts, 500); draw() });
+$('fontfile').onchange = () => {
+  const f = $('fontfile').files[0]; if (!f) return; const name = 'My font ' + (Object.keys(fontFiles).length + 1);
+  const fr = new FileReader(); fr.onload = () => {
+    fontFiles[name] = fr.result; const ff = new FontFace(name, `url(${fr.result})`);
+    ff.load().then(x => { document.fonts.add(x); renderFonts(); $('fontnote').textContent = `“${f.name}” is loaded as “${name}”. Type that name into any font box above. (Uploaded fonts aren’t remembered after you close the page.)`; draw() })
+      .catch(() => toast('That font file couldn’t be read.'));
+  }; fr.readAsDataURL(f);
+};
+renderFonts();
+
+// ---------- save / load / reset ----------
+$('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type:'application/json'})); a.download = 'map-settings.json'; document.body.appendChild(a); a.click(); a.remove() };
+$('load').onchange = () => { const f = $('load').files[0]; if (!f) return; f.text().then(t => { try { const n = JSON.parse(t); if (!n.places) throw 0; S = n; boot(); toast('Settings loaded') } catch (e) { toast('That file isn’t a map-settings file.') } }) };
+$('reset').onclick = () => { S = SAMPLE(); boot(); toast('Back to the sample') };
+function boot() {
+  ['kicker', 'title', 'caption', 'labelSize'].forEach(id => $(id).value = S[id] ?? '');
+  ['showTitle', 'showDist', 'showWater', 'showBorders'].forEach(id => $(id).checked = !!S[id]);
+  $('unit').value = S.unit; $('size').value = S.size; $('preset').value = PRESETS[S.preset] ? S.preset : '';
+  renderColors(); renderFonts(); renderPlaces(); if (!S.view) fitView(); loadFonts(); draw();
+}
+boot();
+}
+document.fonts.addEventListener('loadingdone', () => draw());
+</script>
+</body>
+</html>
