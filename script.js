@@ -1149,11 +1149,9 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         out.innerHTML =
-            '<p class="vsc-result-kicker">You\u2019ll most likely apply through</p>' +
-            '<p class="vsc-result-name">' + s.name + '</p>' +
-            (s.fee ? '<p>Volunteer fee: <strong>about ' + s.fee + '</strong> <span class="vsc-small">(as posted in December 2026, check their site before paying)</span></p>' : '') +
-            '<p>' + s.note + '</p>' +
-            '<p><a href="' + s.url + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Go to ' + s.name + '</a></p>' +
-            '<p class="vsc-small">Based on the first three characters of your postal code. If you live near a regional border and this looks wrong, ask us.</p>';
+            '<h3>' + s.name + '</h3>' +
+            '<p>' + (s.fee ? 'The volunteer fee is about <strong>' + s.fee + '</strong> (December 2026 rate). ' : '') + s.note + '</p>' +
+            '<p><a href="' + s.url + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Apply with ' + s.name + '</a></p>' +
+            '<p>Live near a regional border and this looks wrong? Ask us.</p>';
     });
 })();
