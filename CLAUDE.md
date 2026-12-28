@@ -29,6 +29,14 @@ and community events across Ontario at no cost.
   `data-offstage-caption="…"` (the costume photo then has no caption); tapping swaps them. Leads can skip chips with `data-skips="Spider-Man, Superman, …"`. `script.js` builds the "Who plays…?" chips (tucked behind a small "psst… who plays who?" toggle) from every
   card's `.crew-plays` list, adds that teaser tab, and opens the full answers
   (`.crew-qa`) in a backstage `<dialog>`.
+- **Unlinked onboarding pages** (not in the nav or footer, `noindex`, shared directly):
+  `get-started.html` (new-volunteer onboarding: VSC "where do I apply?" finder, link to the
+  code, and the embedded Jotform "Whimsy Works Volunteer Onboarding", form 263608314324049)
+  and `code-of-conduct.html` (the volunteer code of conduct for donated events; the website
+  copy is the source of truth, update its "Version:" line and the form's checkbox wording
+  together). The finder's police services, fees and postal-code (FSA) lists live in
+  `VSC_SERVICES` / `FSA` at the bottom of `script.js`; fees are December 2026 rates, recheck
+  yearly. Never publish the Toronto Police agency code on the site; it goes out by email.
 - `styles.css` — all styling (shared across pages). Pages load it (and the JS)
   with a `?v=YYYY-MM-DD` suffix; bump it on every page when CSS/JS changes so
   phones don't keep a stale cached copy.

@@ -1092,3 +1092,68 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (location.hash === '#play') open();
 })();
+
+/* =============================================
+   GET STARTED — "Where do I apply?" VSC finder (get-started.html)
+   Maps the first three characters of a postal code (the FSA) to a police
+   service. Fees are the volunteer Vulnerable Sector Check rates posted on each
+   service's site in December 2026; recheck them yearly.
+   ============================================= */
+(function () {
+    const form = document.getElementById('vsc-form');
+    if (!form) return;
+    const input = document.getElementById('vsc-postal');
+    const out = document.getElementById('vsc-result');
+
+    const VSC_SERVICES = {
+        toronto: { name: 'Toronto Police Service', fee: '$26.72', url: 'https://www.tps.ca/services/background-checks/',
+            note: 'Toronto uses an agency code instead of a letter. We\u2019ll email you ours after you submit the onboarding form.' },
+        peel: { name: 'Peel Regional Police', fee: '$35', url: 'https://www.peelpolice.ca/en/services/record-checks-and-suspensions-pardons.aspx',
+            note: 'For Mississauga and Brampton. Our letter waives the fingerprinting fee if they ask for fingerprints.' },
+        york: { name: 'York Regional Police', fee: '$35', url: 'https://www.yrp.ca/en/services/Vulnerable-Sector-Check.asp',
+            note: 'Choose the volunteer application. They may ask for our letter.' },
+        durham: { name: 'Durham Regional Police', fee: '$21', url: 'https://www.drps.ca/online-services/police-records/police-record-checks',
+            note: 'That\u2019s the rate with our volunteer letter, which you upload when you apply.' },
+        halton: { name: 'Halton Regional Police', fee: '$30', url: 'https://haltonpolice.ca/services/records/record-checks/',
+            note: 'They need our volunteer letter on letterhead.' },
+        barrie: { name: 'Barrie Police Service', fee: '$13.29', url: 'https://policesolutions.ca/checks/services/barrie/',
+            note: 'That\u2019s the volunteer rate. They may ask for our letter.' },
+        caledon: { name: 'Ontario Provincial Police (OPP)', fee: null, url: 'https://www.opp.ca/recordchecks',
+            note: 'Caledon residents apply through the OPP, not Peel. The OPP applies online only, and has said volunteer checks are free with our letter. Confirm on their site.' }
+    };
+
+    const FSA = {};
+    const add = (key, list) => list.split(' ').forEach(f => { FSA[f] = key; });
+    add('peel', 'L4T L4V L4W L4X L4Y L4Z L5A L5B L5C L5E L5G L5H L5J L5K L5L L5M L5N L5R L5S L5T L5V L5W L6P L6R L6S L6T L6V L6W L6X L6Y L6Z L7A');
+    add('caledon', 'L7C L7E L7K');
+    add('york', 'L3P L3R L3S L3T L3X L3Y L4A L4B L4C L4E L4G L4H L4J L4K L4L L4P L4S L6A L6B L6C L6E L6G L9N');
+    add('durham', 'L1B L1C L1E L1G L1H L1J L1K L1L L1M L1N L1P L1R L1S L1T L1V L1W L1X L1Y L1Z L9L L9P');
+    add('halton', 'L6H L6J L6K L6L L6M L7G L7J L7L L7M L7N L7P L7R L7S L7T L9E L9T');
+    add('barrie', 'L4M L4N');
+
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const code = input.value.toUpperCase().replace(/\s+/g, '');
+        out.hidden = false;
+        if (!/^[A-Z]\d[A-Z](\d[A-Z]\d)?$/.test(code)) {
+            out.innerHTML = '<p>Hmm, that doesn\u2019t look like a Canadian postal code. Try something like <strong>M5V 2T6</strong>.</p>';
+            return;
+        }
+        const fsa = code.slice(0, 3);
+        const key = code[0] === 'M' ? 'toronto' : FSA[fsa];
+        const s = VSC_SERVICES[key];
+        if (!s) {
+            out.innerHTML = '<p>We don\u2019t have <strong>' + esc(fsa) + '</strong> on our list yet. You apply through the police service where you live (often the OPP in smaller towns). Ask us in Discord or at <a href="mailto:info@whimsyworks.ca">info@whimsyworks.ca</a> and we\u2019ll help you find it.</p>';
+            return;
+        }
+        out.innerHTML =
+            '<p class="vsc-result-kicker">You\u2019ll most likely apply through</p>' +
+            '<p class="vsc-result-name">' + s.name + '</p>' +
+            (s.fee ? '<p>Volunteer fee: <strong>about ' + s.fee + '</strong> <span class="vsc-small">(as posted in December 2026, check their site before paying)</span></p>' : '') +
+            '<p>' + s.note + '</p>' +
+            '<p><a href="' + s.url + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Go to ' + s.name + '</a></p>' +
+            '<p class="vsc-small">Based on the first three characters of your postal code. If you live near a regional border and this looks wrong, ask us.</p>';
+    });
+})();

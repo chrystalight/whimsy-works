@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get started - Whimsy Works</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" href="images/shield.webp">
+    <meta name="description" content="Onboarding for new Whimsy Works volunteers: Vulnerable Sector Check, code of conduct and onboarding form.">
+    <link rel="stylesheet" href="styles.css?v=2026-12-27">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <a href="index.html" class="logo"><img src="images/shield.webp" alt="" class="logo-img" width="44" height="44">Whimsy Works</a>
+            <button class="mobile-menu-btn" aria-label="Menu" aria-expanded="false">
+                <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="menu-word">Menu</span>
+            </button>
+            <nav class="nav" aria-label="Main">
+                <a href="princesses.html" class="nav-link">Princesses</a>
+                <a href="superheros.html" class="nav-link">Superheroes</a>
+                <a href="more-characters.html" class="nav-link">More Characters</a>
+                <a href="events.html" class="nav-link">Events</a>
+                <a href="meet-the-cast.html" class="nav-link">Meet the Cast</a>
+                <a href="wrapped.html" class="nav-link">Wrapped</a>
+                <a href="volunteer.html" class="nav-link" aria-current="page">Volunteer</a>
+                <a href="book.html" class="nav-link btn-primary">Book a Visit</a>
+            </nav>
+        </div>
+    </header>
+
+        <!-- Page Hero (unlinked page: shared with new volunteers directly).
+         Police-service fees and links live in VSC_SERVICES in script.js; check them each year. -->
+    <section class="page-hero page-hero-volunteer">
+        <div class="page-hero-content">
+            <p class="kicker">welcome to the team!</p>
+            <h1>Get started with Whimsy Works</h1>
+            <p>Three steps and you're ready for your first event: sort out your police check, read our code of conduct, and fill in one onboarding form.</p>
+            <a href="#vsc" class="btn btn-primary hero-cta">Let's go</a>
+        </div>
+        <img src="images/event-6.webp" alt="Cinderella and Rapunzel walking together at the Breakthrough T1D Toronto Walk" class="page-hero-bg">
+    </section>
+
+    <main>
+        <!-- Step 1: VSC -->
+        <section class="section" id="vsc">
+            <div class="container gs-step">
+                <div class="section-head">
+                    <p class="kicker">step 1</p>
+                    <h2>Your Vulnerable Sector Check</h2>
+                    <p>Every volunteer 18 or older needs a fully clean Vulnerable Sector Check (VSC) before their first event, renewed every three years. You apply through the police service where you live, and they can take weeks to come back, so start early.</p>
+                    <p>Under 18? You don't need one. A parent or guardian fills in a consent section in the onboarding form instead.</p>
+                </div>
+
+                <div class="vsc-finder stitched">
+                    <h3>Where do I apply?</h3>
+                    <form class="vsc-form" id="vsc-form" novalidate>
+                        <div class="form-group">
+                            <label for="vsc-postal">Your postal code</label>
+                            <input type="text" id="vsc-postal" name="postal" autocomplete="postal-code" placeholder="e.g. M5V 2T6" maxlength="7" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Find my police service</button>
+                    </form>
+                    <div class="vsc-result" id="vsc-result" role="status" aria-live="polite" hidden></div>
+                </div>
+
+                <div class="vsc-steps">
+                    <h3>How it works</h3>
+                    <ol>
+                        <li>In the onboarding form below, choose <strong>"I need one, please send me a Whimsy Works volunteer letter."</strong></li>
+                        <li>We'll review it and email you a letter on Whimsy Works letterhead (Toronto residents also get our agency code). Most police services lower the fee or waive fingerprinting for volunteers with a letter.</li>
+                        <li>Apply online through your police service, using the letter or code.</li>
+                        <li>When your check arrives, open the edit link in your confirmation email and upload it.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Code of conduct -->
+        <section class="section section-alt">
+            <div class="container gs-step">
+                <div class="section-head">
+                    <p class="kicker">step 2</p>
+                    <h2>Read our code of conduct</h2>
+                    <p>It covers how we keep kids and volunteers safe: never being alone with a child, no lifting or holding children, photo rules, and how to raise a concern. You'll sign it in the form.</p>
+                </div>
+                <a href="code-of-conduct.html" class="btn btn-secondary">Read the code of conduct</a>
+            </div>
+        </section>
+
+        <!-- Step 3: Onboarding form -->
+        <section class="booking-form-section" id="form">
+            <div class="container">
+                <div class="form-wrapper">
+                    <p class="kicker">step 3</p>
+                    <h2>Fill in the onboarding form</h2>
+                    <p>One form for everything: your details, Discord handle, VSC, code of conduct signature and costuming. You'll get an email with a link to come back and edit it later.</p>
+                    <p class="form-note">On mobile? For the best experience, fill out the form directly on <a href="https://form.jotform.com/263608314324049" target="_blank" rel="noopener">Jotform</a>.</p>
+
+                    <!-- Jotform: Whimsy Works Volunteer Onboarding (in Catie's Jotform account) -->
+                    <iframe
+                        id="JotFormIFrame-263608314324049"
+                        title="Whimsy Works Volunteer Onboarding"
+                        allowtransparency="true"
+                        allow="geolocation; microphone; camera; fullscreen"
+                        src="https://form.jotform.com/263608314324049"
+                        frameborder="0"
+                        style="min-width:100%;max-width:100%;height:539px;border:none;margin-top:1.5rem;"
+                        scrolling="no">
+                    </iframe>
+                    <script src="https://cdn.jotfor.ms/s/umd/latest/for-form-embed-handler.js"></script>
+                    <script>window.jotformEmbedHandler("iframe[id='JotFormIFrame-263608314324049']", "https://form.jotform.com")</script>
+
+                    <p class="form-note">Questions? Email us at <a href="mailto:info@whimsyworks.ca">info@whimsyworks.ca</a> or ask in Discord.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <img src="images/shield.webp" alt="" class="footer-shield" width="64" height="64">
+                <div>
+                    <p class="footer-tagline">Magic, for the kids who need it the most.</p>
+                    <p class="footer-small">A volunteer-run nonprofit bringing characters to pediatric hospitals, fundraisers, and community events across Ontario.</p>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Say hello</h4>
+                <ul>
+                    <li><a href="mailto:info@whimsyworks.ca">info@whimsyworks.ca</a></li>
+                    <li><a href="https://instagram.com/WhimsyWorking" target="_blank" rel="noopener">Instagram</a></li>
+                    <li><a href="https://facebook.com/WhimsyWorking" target="_blank" rel="noopener">Facebook</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Around the site</h4>
+                <ul>
+                    <li><a href="book.html">Book a visit</a></li>
+                    <li><a href="events.html">Event calendar</a></li>
+                    <li><a href="meet-the-cast.html">Meet the cast</a></li>
+                    <li><a href="wrapped.html">Whimsy Wrapped 2026</a></li>
+                    <li><a href="volunteer.html">Volunteer</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; <span class="footer-year">2026</span> Whimsy Works</p>
+            <p>Made by volunteers in Ontario ✦</p>
+        </div>
+    </footer>
+
+    <script src="script.js?v=2026-12-27"></script>
+</body>
+</html>
