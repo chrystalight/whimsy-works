@@ -29,7 +29,7 @@ and community events across Ontario at no cost.
   `data-offstage-caption="…"` (the costume photo then has no caption); tapping swaps them. Leads can skip chips with `data-skips="Spider-Man, Superman, …"`. `script.js` builds the "Who plays…?" chips (tucked behind a small "psst… who plays who?" toggle) from every
   card's `.crew-plays` list, adds that teaser tab, and opens the full answers
   (`.crew-qa`) in a backstage `<dialog>`.
-- **Unlinked onboarding pages** (not in the nav or footer, `noindex`, shared directly):
+- **Onboarding pages** (not in the nav or footer, `noindex`; get-started is linked from the volunteer page's "Ready to join?" card):
   `get-started.html` (new-volunteer onboarding: VSC "where do I apply?" finder, link to the
   code, and the embedded Jotform "Whimsy Works Volunteer Onboarding", form 263608314324049)
   and `code-of-conduct.html` (the volunteer code of conduct for donated events; the website
